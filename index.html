@@ -3,1015 +3,464 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#080e1c">
 <meta name="description" content="Nova — your personal local AI assistant.">
-<link rel="manifest" href="manifest.webmanifest">
+<link rel="manifest" href="./manifest.webmanifest">
 <title>Nova AI</title>
 
 <style>
 :root {
-  --bg: #080e1c;
-  --panel: #101a2d;
-  --panel2: #14233b;
-  --panel3: #192b46;
-  --blue: #438cff;
-  --purple: #7959ed;
-  --cyan: #55d9ff;
-  --text: #f2f6ff;
-  --muted: #91a1ba;
-  --border: rgba(150,180,230,.14);
-  --danger: #ff6b7d;
-  --green: #65dca5;
-}
-
-* {
-  box-sizing: border-box;
-}
-
-html, body {
-  width: 100%;
-  height: 100%;
-  margin: 0;
-}
-
-body {
-  font-family: Inter, system-ui, -apple-system, Arial, sans-serif;
-  background:
-    radial-gradient(ellipse at 50% -20%, #18365d 0%, transparent 55%),
-    var(--bg);
-  color: var(--text);
-  overflow: hidden;
-}
-
-button, textarea {
-  font: inherit;
-}
-
-button {
-  -webkit-tap-highlight-color: transparent;
-}
-
-.app {
-  width: 100%;
-  max-width: 900px;
-  height: 100dvh;
-  min-height: 0;
-  margin: auto;
-  padding: 0 16px;
-  display: flex;
-  flex-direction: column;
-  position: relative;
-}
-
-/* HEADER */
-
-header {
-  height: 68px;
-  flex-shrink: 0;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  border-bottom: 1px solid var(--border);
-  gap: 10px;
-}
-
-.brand {
-  display: flex;
-  align-items: center;
-  gap: 11px;
-  min-width: 0;
-}
-
-.logo {
-  width: 40px;
-  height: 40px;
-  flex-shrink: 0;
-  border-radius: 14px;
-  display: grid;
-  place-items: center;
-  background: linear-gradient(135deg, var(--blue), var(--purple));
-  font-size: 22px;
-  font-weight: 850;
-  box-shadow: 0 4px 25px #397cff55;
-  animation: logoGlow 4s ease-in-out infinite;
-}
-
-@keyframes logoGlow {
-  0%, 100% { box-shadow: 0 4px 20px #397cff44; }
-  50% { box-shadow: 0 4px 32px #7959ed77; }
-}
-
-.brand-name {
-  font-size: 20px;
-  font-weight: 800;
-  letter-spacing: .3px;
-}
-
-.status {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 11px;
-  color: var(--green);
-  margin-top: 3px;
-}
-
-.status-dot {
-  width: 7px;
-  height: 7px;
-  background: var(--green);
-  border-radius: 50%;
-  box-shadow: 0 0 9px #65dca5;
-}
-
-.header-actions {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.header-btn {
-  border: 1px solid var(--border);
-  background: var(--panel);
-  color: var(--text);
-  border-radius: 12px;
-  padding: 10px 13px;
-  cursor: pointer;
-  transition: .2s;
-  font-size: 12px;
-}
-
-.header-btn:active {
-  transform: scale(.96);
-  background: var(--panel3);
-}
-
-/* CHAT AREA */
-
-main {
-  flex: 1;
-  min-height: 0;
-  overflow-y: auto;
-  padding: 24px 2px 18px;
-  scroll-behavior: smooth;
-  overscroll-behavior: contain;
-  scrollbar-width: thin;
-  scrollbar-color: #294264 transparent;
-}
-
-.welcome {
-  min-height: 100%;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  padding: 20px 0;
-  animation: welcomeIn .65s ease both;
-}
-
-@keyframes welcomeIn {
-  from { opacity: 0; transform: translateY(14px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-.welcome-logo {
-  width: 78px;
-  height: 78px;
-  border-radius: 26px;
-  display: grid;
-  place-items: center;
-  background: linear-gradient(135deg, var(--blue), var(--purple));
-  font-size: 40px;
-  font-weight: 850;
-  box-shadow: 0 10px 45px #397cff55;
-  margin-bottom: 24px;
-  animation: floatLogo 4s ease-in-out infinite;
-}
-
-@keyframes floatLogo {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-7px); }
-}
-
-h1 {
-  font-size: clamp(28px, 6vw, 42px);
-  margin: 0 0 10px;
-  letter-spacing: -.8px;
-}
-
-.gradient {
-  background: linear-gradient(90deg, #61aaff, #a18aff, #55d9ff);
-  color: transparent;
-  background-clip: text;
-  -webkit-background-clip: text;
-}
-
-.subtitle {
-  color: var(--muted);
-  font-size: 14px;
-  line-height: 1.7;
-}
-
-.quick-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 11px;
-  width: 100%;
-  max-width: 540px;
-  margin-top: 30px;
-}
-
-.quick {
-  background: linear-gradient(145deg, #172945, #101a2c);
-  border: 1px solid var(--border);
-  color: var(--text);
-  border-radius: 17px;
-  padding: 16px;
-  text-align: left;
-  cursor: pointer;
-  transition: transform .2s, border-color .2s, background .2s;
-}
-
-.quick:hover {
-  border-color: #438cff88;
-  background: #192d4a;
-}
-
-.quick:active {
-  transform: scale(.97);
-}
-
-.quick strong {
-  display: block;
-  font-size: 14px;
-  margin-bottom: 6px;
-}
-
-.quick span {
-  font-size: 12px;
-  color: var(--muted);
-}
-
-/* MESSAGES */
-
-.message {
-  display: flex;
-  gap: 11px;
-  margin: 0 auto 23px;
-  max-width: 760px;
-  align-items: flex-start;
-  animation: messageIn .25s ease both;
-}
-
-@keyframes messageIn {
-  from { opacity: 0; transform: translateY(8px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-.avatar {
-  width: 35px;
-  height: 35px;
-  flex-shrink: 0;
-  border-radius: 12px;
-  display: grid;
-  place-items: center;
-  background: #172b49;
-  font-size: 15px;
-  font-weight: 800;
-}
-
-.assistant .avatar {
-  background: linear-gradient(135deg, #287bdc, #7054d9);
-  box-shadow: 0 3px 14px #397cff33;
-}
-
-.user .avatar {
-  background: #284b86;
-}
-
-.message-content {
-  min-width: 0;
-  flex: 1;
-}
-
-.message-label {
-  color: var(--muted);
-  font-size: 11px;
-  margin: 0 0 6px 2px;
-}
-
-.bubble {
-  max-width: 100%;
-  min-width: 0;
-  padding: 12px 15px;
-  border-radius: 15px;
-  background: var(--panel);
-  border: 1px solid var(--border);
-  font-size: 14px;
-  line-height: 1.7;
-  overflow-wrap: anywhere;
-  white-space: pre-wrap;
-}
-
-.user .bubble {
-  background: #172b49;
-  border-color: #31517a;
-}
-
-.assistant .bubble {
-  background: linear-gradient(145deg, #111d31, #101a2b);
-}
-
-.message-tools {
-  display: flex;
-  gap: 7px;
-  margin-top: 7px;
-}
-
-.tool-btn {
-  border: 1px solid var(--border);
-  background: transparent;
-  color: var(--muted);
-  border-radius: 8px;
-  padding: 5px 9px;
-  font-size: 11px;
-  cursor: pointer;
-}
-
-.tool-btn:active {
-  background: var(--panel3);
-}
-
-/* TYPING INDICATOR */
-
-.typing-row {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  min-height: 22px;
-  color: var(--cyan);
-  font-size: 12px;
-}
-
-.typing-dot {
-  width: 6px;
-  height: 6px;
-  background: var(--cyan);
-  border-radius: 50%;
-  animation: typingPulse 1s infinite ease-in-out;
-}
-
-.typing-dot:nth-child(2) {
-  animation-delay: .15s;
-}
-
-.typing-dot:nth-child(3) {
-  animation-delay: .3s;
-}
-
-@keyframes typingPulse {
-  0%, 60%, 100% {
-    transform: translateY(0);
-    opacity: .45;
-  }
-  30% {
-    transform: translateY(-5px);
-    opacity: 1;
-  }
-}
-
-/* COMPOSER */
-
-.composer-wrap {
-  flex-shrink: 0;
-  padding: 10px 0 max(14px, env(safe-area-inset-bottom));
-  background: linear-gradient(transparent, var(--bg) 18%);
-}
-
-.modes {
-  display: flex;
-  gap: 7px;
-  margin-bottom: 10px;
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-
-.modes::-webkit-scrollbar {
-  display: none;
-}
-
-.mode {
-  background: var(--panel);
-  border: 1px solid var(--border);
-  color: var(--muted);
-  border-radius: 20px;
-  padding: 8px 14px;
-  font-size: 12px;
-  cursor: pointer;
-  white-space: nowrap;
-  transition: .2s;
-}
-
-.mode.active {
-  background: #183b69;
-  border-color: var(--blue);
-  color: white;
-  box-shadow: 0 0 15px #438cff22;
-}
-
-.composer {
-  display: flex;
-  align-items: flex-end;
-  gap: 9px;
-  background: #111e32;
-  border: 1px solid #294264;
-  border-radius: 19px;
-  padding: 9px;
-  box-shadow: 0 8px 30px #0004;
-  transition: border-color .2s, box-shadow .2s;
-}
-
-.composer:focus-within {
-  border-color: #438cffaa;
-  box-shadow: 0 0 0 3px #438cff15, 0 8px 30px #0004;
-}
-
-textarea {
-  flex: 1;
-  resize: none;
-  max-height: 120px;
-  min-height: 27px;
-  border: 0;
-  outline: 0;
-  background: transparent;
-  color: var(--text);
-  font-size: 14px;
-  padding: 5px;
-  line-height: 1.5;
-}
-
-textarea::placeholder {
-  color: #72839d;
-}
-
-.send, .stop {
-  width: 41px;
-  height: 41px;
-  flex-shrink: 0;
-  border: 0;
-  border-radius: 13px;
-  color: white;
-  font-size: 19px;
-  cursor: pointer;
-  transition: transform .15s, opacity .15s;
-}
-
-.send {
-  background: linear-gradient(135deg, var(--blue), #665ce8);
-  box-shadow: 0 4px 15px #438cff33;
-}
-
-.stop {
-  background: linear-gradient(135deg, #e94d69, #b83255);
-  font-size: 15px;
-}
-
-.send:active, .stop:active {
-  transform: scale(.93);
-}
-
-.send:disabled {
-  opacity: .4;
-  cursor: default;
-}
-
-.stop[hidden] {
-  display: none;
-}
-
-.footer {
-  text-align: center;
-  font-size: 10px;
-  color: #65758f;
-  margin-top: 9px;
-}
-
-.toast {
-  position: fixed;
-  left: 50%;
-  bottom: 105px;
-  transform: translate(-50%, 12px);
-  background: #1a2c46;
-  border: 1px solid var(--border);
-  color: var(--text);
-  border-radius: 12px;
-  padding: 10px 15px;
-  font-size: 12px;
-  opacity: 0;
-  pointer-events: none;
-  transition: .2s;
-  z-index: 10;
-  max-width: 90%;
-  text-align: center;
-}
-
-.toast.show {
-  opacity: 1;
-  transform: translate(-50%, 0);
-}
-
-/* SMALL SCREENS */
-
-@media(max-width: 480px) {
-  .app {
-    padding: 0 12px;
-  }
-
-  main {
-    padding-top: 17px;
-  }
-
-  .quick-grid {
-    gap: 8px;
-  }
-
-  .quick {
-    padding: 13px;
-  }
-
-  .header-btn {
-    padding: 9px 10px;
-  }
-}
-
-@media(max-height: 650px) {
-  .welcome-logo {
-    width: 58px;
-    height: 58px;
-    border-radius: 19px;
-    font-size: 30px;
-    margin-bottom: 14px;
-  }
-
-  .quick-grid {
-    margin-top: 18px;
-  }
-
-  .quick {
-    padding: 11px;
-  }
-
-  main {
-    padding-top: 12px;
-  }
-}
-
-@media(prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
-    animation-duration: .01ms !important;
-    transition-duration: .01ms !important;
-    scroll-behavior: auto !important;
-  }
+  --bg:#080e1c;
+  --panel:#101a2d;
+  --panel2:#172945;
+  --blue:#438cff;
+  --purple:#7959ed;
+  --cyan:#55d9ff;
+  --text:#f2f6ff;
+  --muted:#91a1ba;
+  --border:rgba(150,180,230,.14);
+  --green:#65dca5;
+  --red:#ff6b7d;
+}
+*{box-sizing:border-box}
+html,body{width:100%;height:100%;margin:0}
+body{
+  font-family:Inter,system-ui,-apple-system,Arial,sans-serif;
+  background:radial-gradient(ellipse at 50% -20%,#18365d,transparent 55%),var(--bg);
+  color:var(--text);overflow:hidden
+}
+button,textarea{font:inherit}
+button{-webkit-tap-highlight-color:transparent;cursor:pointer}
+.app{
+  width:100%;max-width:900px;height:100dvh;min-height:0;
+  margin:auto;padding:0 16px;display:flex;flex-direction:column
+}
+header{
+  height:68px;flex-shrink:0;display:flex;align-items:center;
+  justify-content:space-between;border-bottom:1px solid var(--border)
+}
+.brand{display:flex;align-items:center;gap:11px}
+.logo,.welcome-logo{
+  display:grid;place-items:center;
+  background:linear-gradient(135deg,var(--blue),var(--purple));
+  font-weight:850;box-shadow:0 4px 25px #397cff55
+}
+.logo{width:40px;height:40px;border-radius:14px;font-size:22px}
+.brand-name{font-size:20px;font-weight:800}
+.status{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--green);margin-top:3px}
+.status-dot{width:7px;height:7px;background:var(--green);border-radius:50%}
+.header-btn,.mode,.tool-btn{
+  border:1px solid var(--border);background:var(--panel);
+  color:var(--text);border-radius:12px;padding:10px 13px;font-size:12px
+}
+main{
+  flex:1;min-height:0;overflow-y:auto;padding:24px 2px 18px;
+  overscroll-behavior:contain;scrollbar-width:thin
+}
+.welcome{
+  min-height:100%;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;text-align:center;padding:20px 0
+}
+.welcome-logo{
+  width:78px;height:78px;border-radius:26px;font-size:40px;margin-bottom:24px;
+  animation:float 4s ease-in-out infinite
+}
+@keyframes float{50%{transform:translateY(-7px)}}
+h1{font-size:clamp(28px,6vw,42px);margin:0 0 10px}
+.gradient{
+  background:linear-gradient(90deg,#61aaff,#a18aff,#55d9ff);
+  color:transparent;background-clip:text;-webkit-background-clip:text
+}
+.subtitle{color:var(--muted);font-size:14px;line-height:1.7}
+.quick-grid{
+  display:grid;grid-template-columns:1fr 1fr;gap:11px;
+  width:100%;max-width:540px;margin-top:30px
+}
+.quick{
+  background:linear-gradient(145deg,#172945,#101a2c);
+  border:1px solid var(--border);color:var(--text);
+  border-radius:17px;padding:16px;text-align:left
+}
+.quick strong{display:block;font-size:14px;margin-bottom:6px}
+.quick span{font-size:12px;color:var(--muted)}
+.message{display:flex;gap:11px;margin:0 auto 23px;max-width:760px;align-items:flex-start}
+.avatar{
+  width:35px;height:35px;flex-shrink:0;border-radius:12px;
+  display:grid;place-items:center;background:#172b49;font-weight:800
+}
+.assistant .avatar{background:linear-gradient(135deg,#287bdc,#7054d9)}
+.user .avatar{background:#284b86}
+.message-content{min-width:0;flex:1}
+.message-label{color:var(--muted);font-size:11px;margin:0 0 6px 2px}
+.bubble{
+  padding:12px 15px;border-radius:15px;background:var(--panel);
+  border:1px solid var(--border);font-size:14px;line-height:1.7;
+  overflow-wrap:anywhere;white-space:pre-wrap
+}
+.user .bubble{background:#172b49;border-color:#31517a}
+.assistant .bubble{background:linear-gradient(145deg,#111d31,#101a2b)}
+.message-tools{display:flex;gap:7px;margin-top:7px}
+.tool-btn{color:var(--muted);padding:5px 9px;border-radius:8px}
+.composer-wrap{
+  flex-shrink:0;padding:10px 0 max(14px,env(safe-area-inset-bottom));
+  background:linear-gradient(transparent,var(--bg) 18%)
+}
+.modes{display:flex;gap:7px;margin-bottom:10px;overflow-x:auto;scrollbar-width:none}
+.mode{color:var(--muted);border-radius:20px;padding:8px 14px;white-space:nowrap}
+.mode.active{background:#183b69;border-color:var(--blue);color:white}
+.composer{
+  display:flex;align-items:flex-end;gap:9px;background:#111e32;
+  border:1px solid #294264;border-radius:19px;padding:9px
+}
+textarea{
+  flex:1;resize:none;max-height:120px;min-height:27px;border:0;outline:0;
+  background:transparent;color:var(--text);font-size:14px;padding:5px;line-height:1.5
+}
+textarea::placeholder{color:#72839d}
+.send,.stop{
+  width:41px;height:41px;flex-shrink:0;border:0;border-radius:13px;
+  color:white;font-size:19px
+}
+.send{background:linear-gradient(135deg,var(--blue),#665ce8)}
+.stop{background:linear-gradient(135deg,#e94d69,#b83255);font-size:15px}
+.send:disabled{opacity:.4}
+.stop[hidden]{display:none}
+.footer{text-align:center;font-size:10px;color:#65758f;margin-top:9px}
+.toast{
+  position:fixed;left:50%;bottom:105px;transform:translate(-50%,12px);
+  background:#1a2c46;border:1px solid var(--border);color:var(--text);
+  border-radius:12px;padding:10px 15px;font-size:12px;opacity:0;
+  pointer-events:none;transition:.2s;z-index:10;max-width:90%;text-align:center
+}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:480px){
+  .app{padding:0 12px}.quick{padding:13px}.quick-grid{gap:8px}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
 }
 </style>
 </head>
 
 <body>
 <div class="app">
-
-  <header>
-    <div class="brand">
-      <div class="logo">N</div>
-      <div>
-        <div class="brand-name">Nova</div>
-        <div class="status">
-          <span class="status-dot"></span>
-          <span id="statusText">Local AI assistant</span>
-        </div>
-      </div>
+<header>
+  <div class="brand">
+    <div class="logo">N</div>
+    <div>
+      <div class="brand-name">Nova</div>
+      <div class="status"><span class="status-dot"></span><span id="statusText">Checking local AI</span></div>
     </div>
-
-    <div class="header-actions">
-      <button class="header-btn" id="newChat">＋ New chat</button>
-    </div>
-  </header>
-
-  <main id="chat">
-    <section class="welcome" id="welcome">
-      <div class="welcome-logo">N</div>
-      <h1>Hey, I'm <span class="gradient">Nova.</span></h1>
-
-      <div class="subtitle">
-        Your personal AI assistant.<br>
-        What would you like to explore today?
-      </div>
-
-      <div class="quick-grid">
-        <button class="quick" data-prompt="Help me understand a difficult school topic.">
-          <strong>📚 Study help</strong>
-          <span>Learn something new</span>
-        </button>
-
-        <button class="quick" data-prompt="Give me some creative ideas for a project.">
-          <strong>💡 Brainstorm</strong>
-          <span>Explore new ideas</span>
-        </button>
-
-        <button class="quick" data-prompt="Tell me something fascinating about science.">
-          <strong>🌌 Discover</strong>
-          <span>Explore the world</span>
-        </button>
-
-        <button class="quick" data-prompt="Give me a fun problem to solve.">
-          <strong>🧩 Challenge</strong>
-          <span>Test your thinking</span>
-        </button>
-      </div>
-    </section>
-  </main>
-
-  <div class="composer-wrap">
-    <div class="modes">
-      <button class="mode active" data-mode="Fast">⚡ Fast</button>
-      <button class="mode" data-mode="Balanced">⚖ Balanced</button>
-      <button class="mode" data-mode="Detailed">✦ Detailed</button>
-    </div>
-
-    <div class="composer">
-      <textarea
-        id="prompt"
-        rows="1"
-        enterkeyhint="send"
-        placeholder="Message Nova..."
-        aria-label="Message Nova"
-      ></textarea>
-
-      <button class="stop" id="stop" hidden aria-label="Stop generating">■</button>
-      <button class="send" id="send" aria-label="Send message">➤</button>
-    </div>
-
-    <div class="footer">Nova runs on your local AI server</div>
   </div>
-</div>
+  <button class="header-btn" id="newChat">＋ New chat</button>
+</header>
 
+<main id="chat">
+<section class="welcome" id="welcome">
+  <div class="welcome-logo">N</div>
+  <h1>Hey, I'm <span class="gradient">Nova.</span></h1>
+  <div class="subtitle">Your personal AI assistant.<br>What would you like to explore today?</div>
+  <div class="quick-grid">
+    <button class="quick" data-prompt="Help me understand a difficult school topic."><strong>📚 Study help</strong><span>Learn something new</span></button>
+    <button class="quick" data-prompt="Give me some creative ideas for a project."><strong>💡 Brainstorm</strong><span>Explore new ideas</span></button>
+    <button class="quick" data-prompt="Tell me something fascinating about science."><strong>🌌 Discover</strong><span>Explore the world</span></button>
+    <button class="quick" data-prompt="Give me a fun problem to solve."><strong>🧩 Challenge</strong><span>Test your thinking</span></button>
+  </div>
+</section>
+</main>
+
+<div class="composer-wrap">
+  <div class="modes">
+    <button class="mode active" data-mode="Fast">⚡ Fast</button>
+    <button class="mode" data-mode="Balanced">⚖ Balanced</button>
+    <button class="mode" data-mode="Detailed">✦ Detailed</button>
+  </div>
+  <div class="composer">
+    <textarea id="prompt" rows="1" enterkeyhint="send" placeholder="Message Nova..." aria-label="Message Nova"></textarea>
+    <button class="stop" id="stop" hidden aria-label="Stop">■</button>
+    <button class="send" id="send" aria-label="Send">➤</button>
+  </div>
+  <div class="footer">Nova runs on your local AI server</div>
+</div>
+</div>
 <div class="toast" id="toast"></div>
 
 <script>
 "use strict";
 
-/*
-  NOVA 2.0
-  Local API: llama-server on 127.0.0.1:8080
-
-  Important:
-  - The model field is intentionally omitted.
-  - llama-server uses the model already loaded in Termux.
-  - Qwen3 thinking is explicitly disabled.
-  - Only normal assistant content is displayed.
-*/
-
 const API = "http://127.0.0.1:8080/v1/chat/completions";
-
 const chat = document.getElementById("chat");
 const welcome = document.getElementById("welcome");
 const input = document.getElementById("prompt");
 const sendButton = document.getElementById("send");
 const stopButton = document.getElementById("stop");
+const statusText = document.getElementById("statusText");
 const toastElement = document.getElementById("toast");
 
 let history = [];
 let mode = "Fast";
 let busy = false;
-let activeController = null;
-let activeReplyBubble = null;
+let controller = null;
 let toastTimer = null;
 
-const limits = {
-  Fast: 192,
-  Balanced: 384,
-  Detailed: 600
-};
+const limits = {Fast:192, Balanced:384, Detailed:600};
 
 const SYSTEM_PROMPT =
-  "You are Nova, a helpful, intelligent and friendly AI assistant. " +
-  "Answer the user's actual question directly. " +
-  "Be accurate, logical and clear. " +
-  "For calculations, work out the answer carefully and verify it before replying. " +
-  "For explanations, use simple language and helpful examples when useful. " +
-  "For difficult topics, explain the important steps without unnecessary repetition. " +
-  "If you are unsure about a fact, say so instead of inventing information. " +
-  "Keep simple answers short and make detailed answers well organised. " +
-  "Do not claim to have searched the internet or accessed information you cannot access.";
+"You are Nova, a helpful and intelligent AI assistant. " +
+"Answer the actual question accurately and directly. " +
+"Calculate carefully and verify arithmetic. " +
+"Explain difficult topics in clear steps. " +
+"Use examples when helpful. Never invent facts. " +
+"Keep simple answers concise and organise detailed answers clearly.";
 
-/* SMALL UI HELPERS */
-
-function showToast(message) {
-  toastElement.textContent = message;
+function showToast(message){
+  toastElement.textContent=message;
   toastElement.classList.add("show");
-
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => {
-    toastElement.classList.remove("show");
-  }, 2300);
+  toastTimer=setTimeout(()=>toastElement.classList.remove("show"),2500);
 }
 
-function scrollToBottom() {
-  chat.scrollTop = chat.scrollHeight;
+function scrollBottom(){chat.scrollTop=chat.scrollHeight;}
+
+function setBusy(value){
+  busy=value;
+  sendButton.disabled=value;
+  input.disabled=value;
+  stopButton.hidden=!value;
+  sendButton.textContent=value?"…":"➤";
 }
 
-function setBusy(value) {
-  busy = value;
-  sendButton.disabled = value;
-  input.disabled = value;
-  stopButton.hidden = !value;
+function addMessage(role,text=""){
+  welcome.style.display="none";
+  const wrapper=document.createElement("div");
+  wrapper.className="message "+role;
+  const avatar=document.createElement("div");
+  avatar.className="avatar";
+  avatar.textContent=role==="user"?"U":"N";
+  const content=document.createElement("div");
+  content.className="message-content";
+  const label=document.createElement("div");
+  label.className="message-label";
+  label.textContent=role==="user"?"You":"Nova";
+  const bubble=document.createElement("div");
+  bubble.className="bubble";
+  bubble.textContent=text;
+  content.append(label,bubble);
+  wrapper.append(avatar,content);
+  chat.appendChild(wrapper);
+  scrollBottom();
+  return {wrapper,content,bubble};
+}
 
-  if (value) {
-    sendButton.textContent = "…";
-  } else {
-    sendButton.textContent = "➤";
+function setStatus(text,color){
+  statusText.textContent=text;
+  document.querySelector(".status-dot").style.background=color;
+}
+
+async function checkServer(){
+  try{
+    const response=await fetch("http://127.0.0.1:8080/v1/models",{cache:"no-store"});
+    if(!response.ok)throw new Error("Server unavailable");
+    setStatus("Local AI connected","var(--green)");
+  }catch(error){
+    setStatus("AI server not connected","var(--red)");
   }
 }
 
-/* MODE SELECTION */
-
-document.querySelectorAll(".mode").forEach(button => {
-  button.addEventListener("click", () => {
-    if (busy) return;
-
-    mode = button.dataset.mode;
-
-    document.querySelectorAll(".mode").forEach(item => {
-      item.classList.toggle("active", item === button);
-    });
+document.querySelectorAll(".mode").forEach(button=>{
+  button.addEventListener("click",()=>{
+    if(busy)return;
+    mode=button.dataset.mode;
+    document.querySelectorAll(".mode").forEach(item=>
+      item.classList.toggle("active",item===button)
+    );
   });
 });
 
-/* MESSAGE CREATION */
-
-function addMessage(role, text) {
-  welcome.style.display = "none";
-
-  const wrapper = document.createElement("div");
-  wrapper.className = "message " + role;
-
-  const avatar = document.createElement("div");
-  avatar.className = "avatar";
-  avatar.textContent = role === "user" ? "U" : "N";
-
-  const content = document.createElement("div");
-  content.className = "message-content";
-
-  const label = document.createElement("div");
-  label.className = "message-label";
-  label.textContent = role === "user" ? "You" : "Nova";
-
-  const bubble = document.createElement("div");
-  bubble.className = "bubble";
-  bubble.textContent = text || "";
-
-  content.append(label, bubble);
-  wrapper.append(avatar, content);
-  chat.appendChild(wrapper);
-
-  scrollToBottom();
-
-  return {
-    wrapper,
-    bubble,
-    content
-  };
-}
-
-/* TYPING INDICATOR */
-
-function showTyping(message) {
-  const row = document.createElement("div");
-  row.className = "typing-row";
-  row.innerHTML =
-    '<span class="typing-dot"></span>' +
-    '<span class="typing-dot"></span>' +
-    '<span class="typing-dot"></span>' +
-    '<span> ' + message + '</span>';
-
-  return row;
-}
-
-/* COPY RESPONSE */
-
-async function copyText(text) {
-  try {
+async function copyText(text){
+  try{
     await navigator.clipboard.writeText(text);
-    showToast("Response copied");
-  } catch (error) {
-    showToast("Copy is unavailable in this app");
-  }
+    showToast("Copied!");
+  }catch(error){showToast("Copy unavailable");}
 }
 
-function addCopyButton(content, getText) {
-  const tools = document.createElement("div");
-  tools.className = "message-tools";
-
-  const copy = document.createElement("button");
-  copy.className = "tool-btn";
-  copy.textContent = "▢ Copy";
-  copy.addEventListener("click", () => {
-    const text = getText();
-    if (text) copyText(text);
-  });
-
-  tools.appendChild(copy);
+function addCopyButton(content,bubble){
+  const tools=document.createElement("div");
+  tools.className="message-tools";
+  const button=document.createElement("button");
+  button.className="tool-btn";
+  button.textContent="▢ Copy";
+  button.addEventListener("click",()=>copyText(bubble.textContent));
+  tools.appendChild(button);
   content.appendChild(tools);
 }
 
-/* NEW CHAT */
+async function sendMessage(){
+  const text=input.value.trim();
+  if(!text||busy)return;
 
-document.getElementById("newChat").addEventListener("click", () => {
-  if (busy && activeController) {
-    activeController.abort();
+  input.value="";
+  input.style.height="27px";
+  addMessage("user",text);
+  history.push({role:"user",content:text});
+
+  const assistant=addMessage("assistant","");
+  const bubble=assistant.bubble;
+  const controllerForRequest=new AbortController();
+  controller=controllerForRequest;
+  setBusy(true);
+
+  const typing=document.createElement("div");
+  typing.className="message-label";
+  typing.textContent="Nova is thinking…";
+  assistant.content.appendChild(typing);
+
+  try{
+    const messages=[
+      {role:"system",content:SYSTEM_PROMPT},
+      ...history.slice(-12)
+    ];
+
+    const response=await fetch(API,{
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      signal:controllerForRequest.signal,
+      body:JSON.stringify({
+        messages,
+        max_tokens:limits[mode],
+        temperature:0.3,
+        stream:true,
+        chat_template_kwargs:{enable_thinking:false}
+      })
+    });
+
+    if(!response.ok){
+      const detail=await response.text();
+      throw new Error("Server error "+response.status+": "+detail.slice(0,250));
+    }
+
+    if(!response.body)throw new Error("Streaming is unavailable.");
+
+    typing.remove();
+
+    const reader=response.body.getReader();
+    const decoder=new TextDecoder();
+    let buffer="";
+    let reply="";
+
+    while(true){
+      const {value,done}=await reader.read();
+      if(done)break;
+
+      buffer+=decoder.decode(value,{stream:true});
+      const events=buffer.split(/\r?\n\r?\n/);
+      buffer=events.pop()||"";
+
+      for(const event of events){
+        for(const line of event.split(/\r?\n/)){
+          if(!line.startsWith("data:"))continue;
+          const data=line.slice(5).trim();
+          if(!data||data==="[DONE]")continue;
+
+          let packet;
+          try{packet=JSON.parse(data);}catch(error){continue;}
+
+          const choice=packet.choices?.[0];
+          const piece=choice?.delta?.content??choice?.message?.content;
+
+          if(typeof piece==="string"&&piece){
+            reply+=piece;
+            bubble.textContent=reply;
+            scrollBottom();
+          }else if(Array.isArray(piece)){
+            const extra=piece.filter(p=>p.type==="text").map(p=>p.text||"").join("");
+            reply+=extra;
+            bubble.textContent=reply;
+          }
+        }
+      }
+    }
+
+    buffer+=decoder.decode();
+    if(buffer.trim()){
+      for(const line of buffer.split(/\r?\n/)){
+        if(line.startsWith("data:")){
+          const data=line.slice(5).trim();
+          if(data&&data!=="[DONE]"){
+            try{
+              const packet=JSON.parse(data);
+              const piece=packet.choices?.[0]?.delta?.content;
+              if(typeof piece==="string")reply+=piece;
+            }catch(error){}
+          }
+        }
+      }
+    }
+
+    if(!reply.trim())throw new Error("The model returned an empty response.");
+
+    history.push({role:"assistant",content:reply});
+    addCopyButton(assistant.content,bubble);
+
+  }catch(error){
+    typing.remove();
+    if(error.name==="AbortError"){
+      if(!bubble.textContent)bubble.textContent="Generation stopped.";
+    }else{
+      bubble.textContent="I couldn't get a response. "+error.message;
+      showToast("Check that the Termux AI server is running.");
+    }
+  }finally{
+    if(controller===controllerForRequest){
+      controller=null;
+      setBusy(false);
+      input.focus();
+    }
   }
+}
 
-  history = [];
-  activeController = null;
-  activeReplyBubble = null;
-  setBusy(false);
+sendButton.addEventListener("click",sendMessage);
 
-  chat.innerHTML = "";
-  chat.appendChild(welcome);
-  welcome.style.display = "flex";
-
-  input.value = "";
-  input.style.height = "27px";
-  input.disabled = false;
-
-  showToast("New chat started");
+input.addEventListener("keydown",event=>{
+  if(event.key==="Enter"&&!event.shiftKey){
+    event.preventDefault();
+    sendMessage();
+  }
 });
 
-/* QUICK PROMPTS */
+input.addEventListener("input",()=>{
+  input.style.height="27px";
+  input.style.height=Math.min(input.scrollHeight,120)+"px";
+});
 
-document.querySelectorAll(".quick").forEach(button => {
-  button.addEventListener("click", () => {
-    if (busy) return;
-
-    input.value = button.dataset.prompt;
+document.querySelectorAll(".quick").forEach(button=>{
+  button.addEventListener("click",()=>{
+    if(busy)return;
+    input.value=button.dataset.prompt;
     sendMessage();
   });
 });
 
-/* STREAM EVENT PARSER */
+stopButton.addEventListener("click",()=>{
+  if(controller)controller.abort();
+});
 
-function extractTextFromEvent(eventText) {
-  const lines = eventText.split(/\r?\n/);
-  const dataLines = [];
+document.getElementById("newChat").addEventListener("click",()=>{
+  if(controller)controller.abort();
+  history=[];
+  controller=null;
+  setBusy(false);
+  chat.innerHTML="";
+  chat.appendChild(welcome);
+  welcome.style.display="flex";
+  input.value="";
+  input.style.height="27px";
+  showToast("New chat started");
+});
 
-  for (const line of lines) {
-    if (line.startsWith("data:")) {
-      dataLines.push(line.slice(5).trimStart());
-    }
-  }
-
-  if (!dataLines.length) return "";
-
-  const data = dataLines.join("\n").trim();
-
-  if (!data || data === "[DONE]") return "";
-
-  const packet = JSON.parse(data);
-  const choice = packet.choices && packet.choices[0];
-
-  if (!choice) return "";
-
-  const delta = choice.delta || {};
-  const message = choice.message || {};
-
-  /*
-    Qwen3 may return reasoning_content separately.
-    We deliberately do not display that field.
-    Thinking is disabled in the request below.
-  */
-
-  let piece = delta.content;
-
-  if (piece === undefined || piece === null) {
-    piece = message.content;
-  }
-
-  if (typeof piece === "string") {
-    return piece;
-  }
-
-  /*
-    Some compatible servers may return content as an array.
-    Convert text parts only.
-  */
-
-  if (Array.isArray(piece)) {
-    return piece
-      .filter(part => part && part.type === "text")
-      .map(part => part.text || "")
-      .join("");
-  }
-
-  return "";
-}
-
-/* STREAM READER */
-
-async function readStream(response, bubble, controller) {
-  if (!response.body) {
-    throw new Error("The server did not provide a response stream.");
-  }
-
-  const reader = response.body.getReader();
-  const decoder = new TextDecoder("utf-8");
-
-  let eventBuffer = "";
-  let fullReply = "";
-  let finished = false;
-
-  function processEvent(eventText) {
-    if (!eventText.trim()) return;
-
-    const piece = extractTextFromEvent(eventText);
-
-    if (piece) {
-      fullReply += piece;
-      bubble.textContent = fullReply;
-      scrollToBottom();
-    }
-
-    if (eventText.includes("[DONE]")) {
-      finished = true;
-    }
-  }
-
-  try {
-    while (!finished) {
-      if (controller.signal.aborted) {
-        throw new DOMException("Generation stopped", "AbortError");
-      }
-
-      const result = await reader.read();
-
-      if (result.done) break;
-
-      eventBuffer += decoder.decode(result.value, { stream: true });
-
-      /*
-        Handle both LF and CRLF SSE event separators.
-      */
-
-      const events = eventBuffer.split(/\r?\n\r?\n/);
-      eventBuffer = events.pop() || "";
-
-      for (const eventText of events) {
-        processEvent(eventText);
-      }
-    }
-
-    eventBuffer += decoder.decode();
-
-    if (eventBuffer.trim()) {
-      processEvent(eventBuffer);
-    }
-
-  } finally {
-    try {
-      reader.releaseLock();
-    } catch (_) {
-      // The stream may already have released its reader.
-    }
-  }
-
-  return fullReply;
-}
-
-/* SEND MESSAGE */
-
-async function sendMessage() {
-  const text = input.value.trim();
-
-  if (!text || busy) return;
-
-  input.value = "";
-  input.style.height = "27px";
-
-  addMessage("user", text);
-
-  history.push({
-    role: "user",
-    content: text
-  });
-
-  const assistantMessage = addMessage("assistant", "");
-  const replyBubble = assistantMessage.bubble;
-
-  activeReplyBubble = replyBubble;
-
-  const typing = showTyping("Nova is thinking");
-  assistantMessage.content.appendChild(typing);
-
-  setBusy(true);
-
-  const controll
+checkServer();
+setInterval(checkServer,15000);
+</script>
+</body>
+</html>
