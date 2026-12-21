@@ -708,7 +708,12 @@ $("aboutButton").addEventListener("click", () => {
   showModal("About Nova", "Nova is your personal AI assistant.");
 });
 
-
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./service-worker.js")
+      .catch(error => console.error("Service worker failed:", error));
+  });
+}
 load();
 
 </script>
