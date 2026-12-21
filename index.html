@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#080e1c">
 <link rel="manifest" href="manifest.webmanifest">
 <title>Nova AI</title>
@@ -11,30 +11,30 @@
 <style>
 :root {
   --bg:#080e1c;
-  --panel:#101b30;
-  --panel2:#14243d;
-  --line:#223653;
-  --blue:#478fff;
-  --purple:#8067ed;
+  --panel:#101a2d;
+  --panel2:#14223a;
+  --blue:#438cff;
+  --cyan:#55d9ff;
   --text:#f2f6ff;
-  --muted:#91a2bd;
+  --muted:#91a1ba;
+  --border:rgba(150,180,230,.13);
 }
-* {box-sizing:border-box}
+* { box-sizing:border-box; }
 body {
   margin:0;
-  background:var(--bg);
+  font-family:Inter,system-ui,Arial,sans-serif;
+  background:radial-gradient(ellipse at 50% -20%,#18365d 0%,var(--bg) 55%);
   color:var(--text);
-  font-family:system-ui,-apple-system,sans-serif;
+  min-height:100vh;
 }
-button,textarea {font:inherit}
-button {cursor:pointer}
+button,textarea { font:inherit; }
 .app {
-  max-width:1000px;
-  margin:auto;
+  max-width:900px;
   height:100dvh;
+  margin:auto;
   display:flex;
   flex-direction:column;
-  padding:0 17px;
+  padding:0 16px;
 }
 header {
   height:68px;
@@ -42,234 +42,169 @@ header {
   display:flex;
   align-items:center;
   justify-content:space-between;
-  border-bottom:1px solid var(--line);
+  border-bottom:1px solid var(--border);
 }
-.brand {display:flex;align-items:center;gap:11px}
+.brand { display:flex;align-items:center;gap:11px; }
 .logo {
-  width:39px;height:39px;
-  border-radius:13px;
+  width:39px;height:39px;border-radius:13px;
   display:grid;place-items:center;
-  font-size:22px;font-weight:850;
-  background:linear-gradient(135deg,#438fff,#805fe9);
+  background:linear-gradient(135deg,#398dff,#7654e8);
+  font-size:22px;font-weight:800;
+  box-shadow:0 4px 22px #397cff55;
 }
-.brand-name {font-size:20px;font-weight:800}
-.status {font-size:11px;color:#66dca9}
-.header-actions {display:flex;gap:8px}
+.brand-name {font-size:20px;font-weight:750;letter-spacing:.3px;}
+.status {font-size:11px;color:#65dca5;margin-top:3px;}
 .header-btn {
-  color:var(--text);
+  border:1px solid var(--border);
   background:var(--panel);
-  border:1px solid var(--line);
-  border-radius:11px;
-  padding:9px 12px;
-  font-size:12px;
+  color:var(--text);
+  border-radius:12px;padding:10px 13px;
+  cursor:pointer;
 }
 main {
-  flex:1;
-  min-height:0;
-  overflow-y:auto;
-  padding:22px 3px;
-  overscroll-behavior:contain;
-  scrollbar-width:thin;
+  flex:1;min-height:0;overflow-y:auto;
+  padding:24px 2px 18px;
+  scroll-behavior:smooth;
 }
 .welcome {
   min-height:100%;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  flex-direction:column;
-  text-align:center;
-  padding:20px 0;
+  display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  text-align:center;padding:20px 0;
 }
-.hero-logo {
-  width:78px;height:78px;
-  border-radius:25px;
+.welcome-logo {
+  width:75px;height:75px;border-radius:25px;
   display:grid;place-items:center;
-  font-size:39px;font-weight:850;
-  background:linear-gradient(135deg,#438fff,#805fe9);
-  margin-bottom:23px;
-  box-shadow:0 8px 35px #438fff30;
+  background:linear-gradient(135deg,#398dff,#7654e8);
+  font-size:38px;font-weight:800;
+  box-shadow:0 10px 45px #397cff44;
+  margin-bottom:24px;
 }
-h1 {font-size:clamp(29px,6vw,43px);margin:0 0 10px}
+h1 {font-size:clamp(28px,6vw,42px);margin:0 0 10px;}
 .gradient {
-  background:linear-gradient(90deg,#65b5ff,#a18aff);
-  color:transparent;
-  background-clip:text;
+  background:linear-gradient(90deg,#61aaff,#8c80ff,#55d9ff);
+  color:transparent;background-clip:text;
 }
-.subtitle {
-  color:var(--muted);
-  font-size:14px;
-  line-height:1.7;
-}
+.subtitle {color:var(--muted);font-size:14px;line-height:1.6;}
 .quick-grid {
-  display:grid;
-  grid-template-columns:1fr 1fr;
-  gap:11px;
-  width:100%;
-  max-width:550px;
-  margin-top:30px;
+  display:grid;grid-template-columns:1fr 1fr;
+  gap:11px;width:100%;max-width:530px;margin-top:30px;
 }
 .quick {
-  background:var(--panel);
-  border:1px solid var(--line);
-  color:var(--text);
-  border-radius:15px;
-  text-align:left;
-  padding:16px;
-  transition:border-color .12s;
+  background:linear-gradient(145deg,#14233b,#101a2c);
+  border:1px solid var(--border);
+  color:var(--text);border-radius:16px;
+  padding:16px;text-align:left;cursor:pointer;
+  transition:.2s;
 }
-.quick:active {border-color:var(--blue)}
-.quick strong {display:block;font-size:14px;margin-bottom:5px}
-.quick span {font-size:12px;color:var(--muted)}
+.quick:active {transform:scale(.97);}
+.quick strong {display:block;font-size:14px;margin-bottom:5px;}
+.quick span {font-size:12px;color:var(--muted);}
 .message {
-  max-width:780px;
-  margin:0 auto 22px;
-  display:flex;
-  align-items:flex-start;
-  gap:11px;
+  display:flex;gap:11px;margin:0 auto 23px;
+  max-width:760px;align-items:flex-start;
 }
 .avatar {
-  flex-shrink:0;
-  width:35px;height:35px;
-  display:grid;place-items:center;
-  border-radius:12px;
-  background:#1b3151;
-  font-weight:750;
+  width:34px;height:34px;flex-shrink:0;
+  border-radius:12px;display:grid;place-items:center;
+  background:#172b49;font-size:15px;font-weight:700;
 }
-.user .avatar {background:#244c85}
-.message-content {min-width:0;flex:1}
-.message-label {
-  color:var(--muted);
-  font-size:11px;
-  margin:1px 0 6px 2px;
-}
+.user .avatar {background:#284b86;}
 .bubble {
-  display:inline-block;
-  max-width:100%;
-  padding:12px 15px;
-  border-radius:15px;
-  background:var(--panel);
-  border:1px solid var(--line);
-  font-size:14px;
-  line-height:1.7;
-  white-space:pre-wrap;
-  overflow-wrap:anywhere;
+  max-width:100%;min-width:0;
+  padding:12px 15px;border-radius:15px;
+  background:var(--panel);border:1px solid var(--border);
+  font-size:14px;line-height:1.7;
+  overflow-wrap:anywhere;white-space:pre-wrap;
 }
-.user .bubble {background:#172d4c}
-.typing {
-  color:#8abaff;
-  font-size:12px;
-  padding:5px 2px;
+.user .bubble {background:#172b49;}
+.message-content {min-width:0;flex:1;}
+.message-label {
+  color:var(--muted);font-size:11px;
+  margin:0 0 6px 2px;
 }
 .composer-wrap {
-  flex-shrink:0;
-  padding:10px 0 max(13px,env(safe-area-inset-bottom));
-  background:var(--bg);
+  flex-shrink:0;padding:10px 0 14px;
+  background:linear-gradient(transparent,var(--bg) 18%);
 }
-.mode-row {
-  display:flex;
-  gap:8px;
-  margin-bottom:10px;
+.modes {
+  display:flex;gap:7px;margin-bottom:10px;
 }
 .mode {
-  border:1px solid var(--line);
-  background:var(--panel);
-  color:var(--muted);
-  border-radius:20px;
-  padding:7px 13px;
-  font-size:12px;
+  background:var(--panel);border:1px solid var(--border);
+  color:var(--muted);border-radius:20px;
+  padding:7px 13px;font-size:12px;cursor:pointer;
 }
 .mode.active {
+  background:#183b69;border-color:#438cff;
   color:white;
-  border-color:var(--blue);
-  background:#193963;
 }
 .composer {
-  display:flex;
-  align-items:flex-end;
-  gap:9px;
-  padding:10px;
-  border:1px solid #29476b;
-  border-radius:18px;
-  background:#101d32;
+  display:flex;align-items:flex-end;gap:9px;
+  background:#111e32;border:1px solid #294264;
+  border-radius:19px;padding:10px;
+  box-shadow:0 8px 30px #0003;
 }
 textarea {
-  min-width:0;
-  flex:1;
-  resize:none;
-  max-height:120px;
-  min-height:27px;
-  border:0;
-  outline:0;
-  background:transparent;
-  color:var(--text);
-  font-size:14px;
-  line-height:1.5;
-  padding:5px;
+  flex:1;resize:none;max-height:120px;min-height:27px;
+  border:0;outline:0;background:transparent;
+  color:var(--text);font-size:14px;
+  padding:5px;line-height:1.5;
 }
-textarea::placeholder {color:#7385a0}
-.action-btn {
-  width:40px;height:40px;
-  flex-shrink:0;
-  border:0;
-  border-radius:12px;
-  background:linear-gradient(135deg,#438fff,#775fe8);
-  color:white;
-  font-size:17px;
+textarea::placeholder {color:#72839d;}
+.send {
+  width:40px;height:40px;flex-shrink:0;
+  border:0;border-radius:13px;
+  background:linear-gradient(135deg,#398dff,#665ce8);
+  color:white;font-size:19px;cursor:pointer;
 }
-.action-btn.stop {background:#a53c53}
-.action-btn:disabled {opacity:.45}
+.send:disabled {opacity:.45;}
 .footer {
-  color:#647590;
-  font-size:10px;
-  text-align:center;
-  margin-top:8px;
+  text-align:center;font-size:10px;
+  color:#65758f;margin-top:9px;
 }
+.typing {color:var(--cyan);font-size:12px;}
 @media(max-width:480px) {
-  .app {padding:0 12px}
-  .quick {padding:13px}
-  main {padding-top:16px}
+  .app {padding:0 12px;}
+  main {padding-top:17px;}
+  .quick-grid {gap:8px;}
+  .quick {padding:13px;}
 }
 </style>
 </head>
 
 <body>
 <div class="app">
-
 <header>
   <div class="brand">
     <div class="logo">N</div>
     <div>
       <div class="brand-name">Nova</div>
-      <div class="status">● Local AI online</div>
+      <div class="status">● Local AI assistant</div>
     </div>
   </div>
-  <div class="header-actions">
-    <button class="header-btn" id="newChat">＋ New chat</button>
-  </div>
+  <button class="header-btn" id="newChat">＋ New chat</button>
 </header>
 
 <main id="chat">
   <section class="welcome" id="welcome">
-    <div class="hero-logo">N</div>
-    <h1>Meet <span class="gradient">Nova.</span></h1>
-    <div class="subtitle">
-      Your personal AI assistant.<br>
-      Think. Explore. Create.
-    </div>
+    <div class="welcome-logo">N</div>
+    <h1>Hey, I'm <span class="gradient">Nova.</span></h1>
+    <div class="subtitle">Your personal AI assistant.<br>What would you like to explore today?</div>
     <div class="quick-grid">
       <button class="quick" data-prompt="Help me understand a difficult school topic.">
         <strong>📚 Study help</strong>
         <span>Learn something new</span>
       </button>
-      <button class="quick" data-prompt="Help me brainstorm creative ideas.">
+      <button class="quick" data-prompt="Give me some creative ideas for a project.">
         <strong>💡 Brainstorm</strong>
-        <span>Think of something new</span>
+        <span>Explore new ideas</span>
       </button>
       <button class="quick" data-prompt="Tell me something fascinating about science.">
         <strong>🌌 Discover</strong>
         <span>Explore the world</span>
       </button>
-      <button class="quick" data-prompt="Give me an interesting puzzle to solve.">
+      <button class="quick" data-prompt="Give me a fun problem to solve.">
         <strong>🧩 Challenge</strong>
         <span>Test your thinking</span>
       </button>
@@ -278,17 +213,16 @@ textarea::placeholder {color:#7385a0}
 </main>
 
 <div class="composer-wrap">
-  <div class="mode-row">
+  <div class="modes">
     <button class="mode active" data-mode="Fast">⚡ Fast</button>
     <button class="mode" data-mode="Balanced">⚖ Balanced</button>
     <button class="mode" data-mode="Detailed">✦ Detailed</button>
   </div>
-
   <div class="composer">
     <textarea id="prompt" rows="1" placeholder="Message Nova..."></textarea>
-    <button class="action-btn" id="send" aria-label="Send">➤</button>
+    <button class="send" id="send">➤</button>
   </div>
-  <div class="footer">Powered by your private local AI</div>
+  <div class="footer">Nova runs on your local AI server</div>
 </div>
 </div>
 
@@ -303,9 +237,8 @@ const sendButton = document.getElementById("send");
 let history = [];
 let mode = "Fast";
 let busy = false;
-let activeController = null;
 
-const settings = {
+const limits = {
   Fast: 100,
   Balanced: 180,
   Detailed: 300
@@ -314,30 +247,39 @@ const settings = {
 document.querySelectorAll(".mode").forEach(button => {
   button.addEventListener("click", () => {
     mode = button.dataset.mode;
-    document.querySelectorAll(".mode").forEach(item => {
-      item.classList.toggle("active", item === button);
-    });
+    document.querySelectorAll(".mode").forEach(b =>
+      b.classList.toggle("active", b === button)
+    );
   });
 });
 
-function showWelcome() {
+document.querySelectorAll(".quick").forEach(button => {
+  button.addEventListener("click", () => {
+    input.value = button.dataset.prompt;
+    sendMessage();
+  });
+});
+
+document.getElementById("newChat").addEventListener("click", () => {
+  history = [];
   chat.innerHTML = "";
   chat.appendChild(welcome);
   welcome.style.display = "flex";
-}
+  input.value = "";
+});
 
-function addMessage(role, content) {
+function addMessage(role, text) {
   welcome.style.display = "none";
 
-  const row = document.createElement("div");
-  row.className = "message " + role;
+  const wrapper = document.createElement("div");
+  wrapper.className = "message " + (role === "user" ? "user" : "assistant");
 
   const avatar = document.createElement("div");
   avatar.className = "avatar";
   avatar.textContent = role === "user" ? "U" : "N";
 
-  const area = document.createElement("div");
-  area.className = "message-content";
+  const content = document.createElement("div");
+  content.className = "message-content";
 
   const label = document.createElement("div");
   label.className = "message-label";
@@ -345,92 +287,69 @@ function addMessage(role, content) {
 
   const bubble = document.createElement("div");
   bubble.className = "bubble";
-  bubble.textContent = content;
+  bubble.textContent = text;
 
-  area.append(label, bubble);
-  row.append(avatar, area);
-  chat.appendChild(row);
+  content.append(label, bubble);
+  wrapper.append(avatar, content);
+  chat.appendChild(wrapper);
   chat.scrollTop = chat.scrollHeight;
 
   return bubble;
 }
 
-function setBusy(value) {
-  busy = value;
-  sendButton.textContent = value ? "■" : "➤";
-  sendButton.classList.toggle("stop", value);
-  sendButton.setAttribute("aria-label", value ? "Stop" : "Send");
-}
-
 async function sendMessage() {
-  if (busy) {
-    if (activeController) activeController.abort();
-    return;
-  }
-
   const text = input.value.trim();
-  if (!text) return;
+  if (!text || busy) return;
 
   input.value = "";
   input.style.height = "27px";
-
   addMessage("user", text);
-  history.push({role:"user",content:text});
 
-  const reply = addMessage("assistant", "");
-  const typing = document.createElement("div");
-  typing.className = "typing";
-  typing.textContent = "Nova is thinking...";
-  reply.parentElement.appendChild(typing);
+  history.push({ role: "user", content: text });
 
-  activeController = new AbortController();
-  setBusy(true);
+  const replyBubble = addMessage("assistant", "");
+  busy = true;
+  sendButton.disabled = true;
 
-  let fullReply = "";
+  const controller = new AbortController();
 
   try {
-    // Only the latest five messages are sent.
-    // Older messages stay in this browser session but are not processed.
-    const recent = history.slice(-5);
+    const messages = [
+      {
+        role: "system",
+        content: "You are Nova, a helpful, friendly and clear AI assistant. Answer naturally and concisely. Explain things simply when useful."
+      },
+      ...history.slice(-5)
+    ];
 
     const response = await fetch(API, {
-      method:"POST",
-      headers:{"Content-Type":"application/json"},
-      signal:activeController.signal,
-      body:JSON.stringify({
-        model:"qwen2.5",
-        messages:[
-          {
-            role:"system",
-            content:"You are Nova, a helpful AI assistant. Be clear, natural and concise. Explain difficult topics step by step when needed. Avoid unnecessary introductions."
-          },
-          ...recent
-        ],
-        max_tokens:settings[mode],
-        temperature:0.7,
-        stream:true
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      signal: controller.signal,
+      body: JSON.stringify({
+        model: "qwen2.5",
+        messages: messages,
+        max_tokens: limits[mode],
+        temperature: 0.7,
+        stream: true
       })
     });
 
     if (!response.ok) {
-      throw new Error("Server returned " + response.status);
-    }
-
-    if (!response.body) {
-      throw new Error("Streaming is not supported by this browser.");
+      throw new Error("Server error: " + response.status);
     }
 
     const reader = response.body.getReader();
     const decoder = new TextDecoder();
     let buffer = "";
-
-    typing.textContent = "Generating response...";
+    let fullReply = "";
 
     while (true) {
-      const result = await reader.read();
-      if (result.done) break;
+      const { value, done } = await reader.read();
+      if (done) break;
 
-      buffer += decoder.decode(result.value, {stream:true});
+      buffer += decoder.decode(value, { stream: true });
+
       const lines = buffer.split("\n");
       buffer = lines.pop() || "";
 
@@ -441,42 +360,35 @@ async function sendMessage() {
         if (!data || data === "[DONE]") continue;
 
         try {
-          const packet = JSON.parse(data);
-          const piece = packet.choices?.[0]?.delta?.content || "";
+          const json = JSON.parse(data);
+          const piece = json.choices?.[0]?.delta?.content || "";
 
           if (piece) {
             fullReply += piece;
-            reply.textContent = fullReply;
+            replyBubble.textContent = fullReply;
             chat.scrollTop = chat.scrollHeight;
           }
-        } catch (error) {
-          // Ignore incomplete stream packets.
+        } catch (e) {
+          // Ignore incomplete or non-JSON stream lines.
         }
       }
     }
 
-    if (fullReply) {
-      history.push({role:"assistant",content:fullReply});
-    } else {
-      reply.textContent = "No response received. Please try again.";
+    if (!fullReply) {
+      fullReply = "I didn't receive a response. Please try again.";
+      replyBubble.textContent = fullReply;
     }
 
+    history.push({ role: "assistant", content: fullReply });
+
   } catch (error) {
-    if (error.name === "AbortError") {
-      if (fullReply) {
-        history.push({role:"assistant",content:fullReply});
-      } else {
-        reply.textContent = "Generation stopped.";
-      }
-    } else {
-      reply.textContent =
-        "Couldn't connect to Nova. Check that llama-server is running in Termux.";
-      console.error(error);
-    }
+    replyBubble.textContent =
+      "Couldn't connect to Nova's local server. Make sure llama-server is running in Termux, then try again.";
+    console.error(error);
   } finally {
-    typing.remove();
-    activeController = null;
-    setBusy(false);
+    busy = false;
+    sendButton.disabled = false;
+    input.focus();
     chat.scrollTop = chat.scrollHeight;
   }
 }
@@ -492,26 +404,11 @@ input.addEventListener("keydown", event => {
 
 input.addEventListener("input", () => {
   input.style.height = "27px";
-  input.style.height = Math.min(input.scrollHeight,120) + "px";
-});
-
-document.getElementById("newChat").addEventListener("click", () => {
-  if (activeController) activeController.abort();
-  history = [];
-  input.value = "";
-  showWelcome();
-});
-
-document.querySelectorAll(".quick").forEach(button => {
-  button.addEventListener("click", () => {
-    if (busy) return;
-    input.value = button.dataset.prompt;
-    sendMessage();
-  });
+  input.style.height = Math.min(input.scrollHeight, 120) + "px";
 });
 
 if ("serviceWorker" in navigator) {
-  navigator.serviceWorker.register("./sw.js").catch(() => {});
+  navigator.serviceWorker.register("./sw.js").catch(console.error);
 }
 </script>
 </body>
