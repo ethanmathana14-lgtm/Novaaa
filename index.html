@@ -1,305 +1,414 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#080e1c">
 <link rel="manifest" href="manifest.webmanifest">
 <title>Nova AI</title>
 
 <style>
-*{box-sizing:border-box}
-body{
- margin:0;background:#080e1c;color:#edf3ff;
- font-family:system-ui,Arial,sans-serif;
+:root {
+  --bg:#080e1c;
+  --panel:#101a2d;
+  --panel2:#14223a;
+  --blue:#438cff;
+  --cyan:#55d9ff;
+  --text:#f2f6ff;
+  --muted:#91a1ba;
+  --border:rgba(150,180,230,.13);
 }
-header{
- height:68px;padding:0 18px;
- display:flex;align-items:center;justify-content:space-between;
- background:#101a2e;border-bottom:1px solid #263653;
- position:sticky;top:0;z-index:5;
+* { box-sizing:border-box; }
+body {
+  margin:0;
+  font-family:Inter,system-ui,Arial,sans-serif;
+  background:radial-gradient(ellipse at 50% -20%,#18365d 0%,var(--bg) 55%);
+  color:var(--text);
+  min-height:100vh;
 }
-.brand{font-weight:800;letter-spacing:4px;font-size:20px}
-.brand span{color:#8bbaff}
-button{border:0;cursor:pointer;color:white}
-.new{
- background:#1c3152;padding:11px 14px;
- border-radius:12px;
+button,textarea { font:inherit; }
+.app {
+  max-width:900px;
+  height:100dvh;
+  margin:auto;
+  display:flex;
+  flex-direction:column;
+  padding:0 16px;
 }
-main{max-width:850px;margin:auto;padding:22px 16px 150px}
-.welcome{text-align:center;margin:75px 0 30px}
-.orb{
- width:65px;height:65px;margin:auto auto 20px;
- display:grid;place-items:center;border-radius:22px;
- background:linear-gradient(135deg,#326bc5,#9666d8);
- font-size:30px;box-shadow:0 10px 35px #416bd755;
+header {
+  height:68px;
+  flex-shrink:0;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  border-bottom:1px solid var(--border);
 }
-h1{font-size:34px;margin:0 0 8px}
-.muted{color:#91a4c4}
-.suggestions{
- display:grid;grid-template-columns:1fr 1fr;
- gap:10px;max-width:520px;margin:25px auto;
+.brand { display:flex;align-items:center;gap:11px; }
+.logo {
+  width:39px;height:39px;border-radius:13px;
+  display:grid;place-items:center;
+  background:linear-gradient(135deg,#398dff,#7654e8);
+  font-size:22px;font-weight:800;
+  box-shadow:0 4px 22px #397cff55;
 }
-.suggestion{
- background:#14223a;border:1px solid #2a3d5b;
- border-radius:15px;padding:16px;text-align:left;
+.brand-name {font-size:20px;font-weight:750;letter-spacing:.3px;}
+.status {font-size:11px;color:#65dca5;margin-top:3px;}
+.header-btn {
+  border:1px solid var(--border);
+  background:var(--panel);
+  color:var(--text);
+  border-radius:12px;padding:10px 13px;
+  cursor:pointer;
 }
-.suggestion b{display:block;margin-bottom:5px}
-.suggestion small{color:#91a4c4}
-#messages{display:flex;flex-direction:column;gap:17px}
-.message{display:flex;gap:10px;align-items:flex-start}
-.message.user{justify-content:flex-end}
-.avatar{
- width:32px;height:32px;flex-shrink:0;
- border-radius:11px;background:#456ec1;
- display:grid;place-items:center;font-weight:bold;
+main {
+  flex:1;min-height:0;overflow-y:auto;
+  padding:24px 2px 18px;
+  scroll-behavior:smooth;
 }
-.bubble{
- max-width:85%;padding:13px 16px;
- border-radius:16px;line-height:1.6;
- white-space:pre-wrap;overflow-wrap:anywhere;
+.welcome {
+  min-height:100%;
+  display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  text-align:center;padding:20px 0;
 }
-.bot .bubble{background:#14223a;border:1px solid #293d5b}
-.user .bubble{background:#294d87}
-.composer-area{
- position:fixed;bottom:0;left:0;right:0;
- padding:12px 15px 20px;
- background:linear-gradient(transparent,#080e1c 20%);
+.welcome-logo {
+  width:75px;height:75px;border-radius:25px;
+  display:grid;place-items:center;
+  background:linear-gradient(135deg,#398dff,#7654e8);
+  font-size:38px;font-weight:800;
+  box-shadow:0 10px 45px #397cff44;
+  margin-bottom:24px;
 }
-.composer-inner{max-width:850px;margin:auto}
-.modes{display:flex;gap:8px;margin-bottom:10px}
-.mode{
- padding:7px 13px;border-radius:20px;
- background:#17243a;color:#a7b6ce;font-size:12px;
+h1 {font-size:clamp(28px,6vw,42px);margin:0 0 10px;}
+.gradient {
+  background:linear-gradient(90deg,#61aaff,#8c80ff,#55d9ff);
+  color:transparent;background-clip:text;
 }
-.mode.active{background:#315a94;color:white}
-.composer{
- display:flex;gap:9px;align-items:flex-end;
- background:#142039;border:1px solid #354b6c;
- border-radius:18px;padding:9px;
+.subtitle {color:var(--muted);font-size:14px;line-height:1.6;}
+.quick-grid {
+  display:grid;grid-template-columns:1fr 1fr;
+  gap:11px;width:100%;max-width:530px;margin-top:30px;
 }
-textarea{
- flex:1;background:transparent;border:0;outline:0;
- color:white;resize:none;padding:10px;
- font:inherit;max-height:120px;
+.quick {
+  background:linear-gradient(145deg,#14233b,#101a2c);
+  border:1px solid var(--border);
+  color:var(--text);border-radius:16px;
+  padding:16px;text-align:left;cursor:pointer;
+  transition:.2s;
 }
-textarea::placeholder{color:#8799b5}
-.send{
- background:linear-gradient(135deg,#397bd8,#815fcf);
- width:43px;height:43px;border-radius:13px;font-size:19px;
+.quick:active {transform:scale(.97);}
+.quick strong {display:block;font-size:14px;margin-bottom:5px;}
+.quick span {font-size:12px;color:var(--muted);}
+.message {
+  display:flex;gap:11px;margin:0 auto 23px;
+  max-width:760px;align-items:flex-start;
 }
-.send:disabled{opacity:.5}
-.status{text-align:center;color:#788ba9;font-size:11px;margin-top:8px}
-@media(max-width:450px){
- h1{font-size:28px}
- .welcome{margin-top:55px}
- .bubble{max-width:90%}
+.avatar {
+  width:34px;height:34px;flex-shrink:0;
+  border-radius:12px;display:grid;place-items:center;
+  background:#172b49;font-size:15px;font-weight:700;
+}
+.user .avatar {background:#284b86;}
+.bubble {
+  max-width:100%;min-width:0;
+  padding:12px 15px;border-radius:15px;
+  background:var(--panel);border:1px solid var(--border);
+  font-size:14px;line-height:1.7;
+  overflow-wrap:anywhere;white-space:pre-wrap;
+}
+.user .bubble {background:#172b49;}
+.message-content {min-width:0;flex:1;}
+.message-label {
+  color:var(--muted);font-size:11px;
+  margin:0 0 6px 2px;
+}
+.composer-wrap {
+  flex-shrink:0;padding:10px 0 14px;
+  background:linear-gradient(transparent,var(--bg) 18%);
+}
+.modes {
+  display:flex;gap:7px;margin-bottom:10px;
+}
+.mode {
+  background:var(--panel);border:1px solid var(--border);
+  color:var(--muted);border-radius:20px;
+  padding:7px 13px;font-size:12px;cursor:pointer;
+}
+.mode.active {
+  background:#183b69;border-color:#438cff;
+  color:white;
+}
+.composer {
+  display:flex;align-items:flex-end;gap:9px;
+  background:#111e32;border:1px solid #294264;
+  border-radius:19px;padding:10px;
+  box-shadow:0 8px 30px #0003;
+}
+textarea {
+  flex:1;resize:none;max-height:120px;min-height:27px;
+  border:0;outline:0;background:transparent;
+  color:var(--text);font-size:14px;
+  padding:5px;line-height:1.5;
+}
+textarea::placeholder {color:#72839d;}
+.send {
+  width:40px;height:40px;flex-shrink:0;
+  border:0;border-radius:13px;
+  background:linear-gradient(135deg,#398dff,#665ce8);
+  color:white;font-size:19px;cursor:pointer;
+}
+.send:disabled {opacity:.45;}
+.footer {
+  text-align:center;font-size:10px;
+  color:#65758f;margin-top:9px;
+}
+.typing {color:var(--cyan);font-size:12px;}
+@media(max-width:480px) {
+  .app {padding:0 12px;}
+  main {padding-top:17px;}
+  .quick-grid {gap:8px;}
+  .quick {padding:13px;}
 }
 </style>
 </head>
 
 <body>
+<div class="app">
 <header>
- <div class="brand">✦ <span>N O V A</span></div>
- <button class="new" onclick="newChat()">＋ New chat</button>
+  <div class="brand">
+    <div class="logo">N</div>
+    <div>
+      <div class="brand-name">Nova</div>
+      <div class="status">● Local AI assistant</div>
+    </div>
+  </div>
+  <button class="header-btn" id="newChat">＋ New chat</button>
 </header>
 
-<main>
- <section class="welcome" id="welcome">
-  <div class="orb">✦</div>
-  <h1>Your AI. Your space.</h1>
-  <div class="muted">What would you like to explore?</div>
-  <div class="suggestions">
-   <button class="suggestion" onclick="suggest('Explain a difficult science topic simply')">
-    <b>📚 Study help</b><small>Understand anything</small>
-   </button>
-   <button class="suggestion" onclick="suggest('Give me some creative ideas')">
-    <b>💡 Brainstorm</b><small>Explore new ideas</small>
-   </button>
-   <button class="suggestion" onclick="suggest('Tell me something interesting')">
-    <b>🌎 Discover</b><small>Learn something new</small>
-   </button>
-   <button class="suggestion" onclick="suggest('Help me solve a problem')">
-    <b>⚡ Problem solving</b><small>Think it through</small>
-   </button>
-  </div>
- </section>
- <div id="messages"></div>
+<main id="chat">
+  <section class="welcome" id="welcome">
+    <div class="welcome-logo">N</div>
+    <h1>Hey, I'm <span class="gradient">Nova.</span></h1>
+    <div class="subtitle">Your personal AI assistant.<br>What would you like to explore today?</div>
+    <div class="quick-grid">
+      <button class="quick" data-prompt="Help me understand a difficult school topic.">
+        <strong>📚 Study help</strong>
+        <span>Learn something new</span>
+      </button>
+      <button class="quick" data-prompt="Give me some creative ideas for a project.">
+        <strong>💡 Brainstorm</strong>
+        <span>Explore new ideas</span>
+      </button>
+      <button class="quick" data-prompt="Tell me something fascinating about science.">
+        <strong>🌌 Discover</strong>
+        <span>Explore the world</span>
+      </button>
+      <button class="quick" data-prompt="Give me a fun problem to solve.">
+        <strong>🧩 Challenge</strong>
+        <span>Test your thinking</span>
+      </button>
+    </div>
+  </section>
 </main>
 
-<div class="composer-area">
- <div class="composer-inner">
+<div class="composer-wrap">
   <div class="modes">
-   <button class="mode active" data-mode="Fast">Fast</button>
-   <button class="mode" data-mode="Balanced">Balanced</button>
-   <button class="mode" data-mode="Detailed">Detailed</button>
+    <button class="mode active" data-mode="Fast">⚡ Fast</button>
+    <button class="mode" data-mode="Balanced">⚖ Balanced</button>
+    <button class="mode" data-mode="Detailed">✦ Detailed</button>
   </div>
   <div class="composer">
-   <textarea id="prompt" rows="1" placeholder="Message Nova..."></textarea>
-   <button class="send" id="send" onclick="sendMessage()">➤</button>
+    <textarea id="prompt" rows="1" placeholder="Message Nova..."></textarea>
+    <button class="send" id="send">➤</button>
   </div>
-  <div class="status" id="status">✦ Nova • Local AI</div>
- </div>
+  <div class="footer">Nova runs on your local AI server</div>
+</div>
 </div>
 
 <script>
-const API="http://127.0.0.1:8080/v1/chat/completions";
+const API = "http://127.0.0.1:8080/v1/chat/completions";
 
-let history=[];
-let mode="Fast";
-let busy=false;
+const chat = document.getElementById("chat");
+const welcome = document.getElementById("welcome");
+const input = document.getElementById("prompt");
+const sendButton = document.getElementById("send");
 
-const limits={Fast:120,Balanced:250,Detailed:450};
+let history = [];
+let mode = "Fast";
+let busy = false;
 
-const messages=document.getElementById("messages");
-const promptBox=document.getElementById("prompt");
-const sendButton=document.getElementById("send");
-const statusBox=document.getElementById("status");
+const limits = {
+  Fast: 100,
+  Balanced: 180,
+  Detailed: 300
+};
 
-document.querySelectorAll(".mode").forEach(button=>{
- button.onclick=()=>{
-  mode=button.dataset.mode;
-  document.querySelectorAll(".mode").forEach(b=>
-   b.classList.toggle("active",b===button)
-  );
- };
-});
-
-function addMessage(text,type){
- const wrapper=document.createElement("div");
- wrapper.className="message "+type;
-
- if(type==="bot"){
-  const avatar=document.createElement("div");
-  avatar.className="avatar";
-  avatar.textContent="✦";
-  wrapper.appendChild(avatar);
- }
-
- const bubble=document.createElement("div");
- bubble.className="bubble";
- bubble.textContent=text;
-
- wrapper.appendChild(bubble);
- messages.appendChild(wrapper);
-
- window.scrollTo({top:document.body.scrollHeight,behavior:"smooth"});
- return bubble;
-}
-
-function suggest(text){
- promptBox.value=text;
- sendMessage();
-}
-
-function newChat(){
- if(busy)return;
- history=[];
- messages.innerHTML="";
- document.getElementById("welcome").style.display="";
- statusBox.textContent="✦ New conversation";
-}
-
-async function sendMessage(){
- const text=promptBox.value.trim();
- if(!text||busy)return;
-
- busy=true;
- sendButton.disabled=true;
- promptBox.value="";
- document.getElementById("welcome").style.display="none";
-
- addMessage(text,"user");
- history.push({role:"user",content:text});
-
- const bubble=addMessage("","bot");
- statusBox.textContent="✦ Nova is thinking...";
-
- try{
-  const recent=history.slice(-12);
-
-  const response=await fetch(API,{
-   method:"POST",
-   headers:{"Content-Type":"application/json"},
-   body:JSON.stringify({
-    model:"qwen2.5",
-    stream:true,
-    messages:[
-     {
-      role:"system",
-      content:"You are Nova, a helpful and concise AI assistant. Give clear, accurate answers."
-     },
-     ...recent
-    ],
-    max_tokens:limits[mode],
-    temperature:0.7
-   })
+document.querySelectorAll(".mode").forEach(button => {
+  button.addEventListener("click", () => {
+    mode = button.dataset.mode;
+    document.querySelectorAll(".mode").forEach(b =>
+      b.classList.toggle("active", b === button)
+    );
   });
-
-  if(!response.ok){
-   throw new Error("Server returned "+response.status);
-  }
-
-  const reader=response.body.getReader();
-  const decoder=new TextDecoder();
-  let buffer="";
-  let answer="";
-  let finished=false;
-
-  while(!finished){
-   const result=await reader.read();
-   finished=result.done;
-   buffer+=decoder.decode(result.value||new Uint8Array(),{stream:!finished});
-
-   const lines=buffer.split("\n");
-   buffer=lines.pop()||"";
-
-   for(const line of lines){
-    if(!line.startsWith("data:"))continue;
-
-    const data=line.slice(5).trim();
-    if(data==="[DONE]")continue;
-
-    try{
-     const obj=JSON.parse(data);
-     const piece=obj.choices?.[0]?.delta?.content||"";
-     if(piece){
-      answer+=piece;
-      bubble.textContent=answer;
-      window.scrollTo(0,document.body.scrollHeight);
-     }
-    }catch(e){}
-   }
-  }
-
-  if(!answer)throw new Error("No answer received");
-
-  history.push({role:"assistant",content:answer});
-  statusBox.textContent="✦ Nova • Ready";
-
- }catch(error){
-  bubble.textContent=
-   "Connection problem: "+error.message+
-   "\n\nCheck that your Termux server is running and allows browser requests.";
-  history.pop();
-  statusBox.textContent="✦ Connection error";
- }finally{
-  busy=false;
-  sendButton.disabled=false;
- }
-}
-
-promptBox.addEventListener("keydown",event=>{
- if(event.key==="Enter"&&!event.shiftKey){
-  event.preventDefault();
-  sendMessage();
- }
 });
 
-if("serviceWorker" in navigator){
- window.addEventListener("load",()=>{
-  navigator.serviceWorker.register("./sw.js").catch(()=>{});
- });
+document.querySelectorAll(".quick").forEach(button => {
+  button.addEventListener("click", () => {
+    input.value = button.dataset.prompt;
+    sendMessage();
+  });
+});
+
+document.getElementById("newChat").addEventListener("click", () => {
+  history = [];
+  chat.innerHTML = "";
+  chat.appendChild(welcome);
+  welcome.style.display = "flex";
+  input.value = "";
+});
+
+function addMessage(role, text) {
+  welcome.style.display = "none";
+
+  const wrapper = document.createElement("div");
+  wrapper.className = "message " + (role === "user" ? "user" : "assistant");
+
+  const avatar = document.createElement("div");
+  avatar.className = "avatar";
+  avatar.textContent = role === "user" ? "U" : "N";
+
+  const content = document.createElement("div");
+  content.className = "message-content";
+
+  const label = document.createElement("div");
+  label.className = "message-label";
+  label.textContent = role === "user" ? "You" : "Nova";
+
+  const bubble = document.createElement("div");
+  bubble.className = "bubble";
+  bubble.textContent = text;
+
+  content.append(label, bubble);
+  wrapper.append(avatar, content);
+  chat.appendChild(wrapper);
+  chat.scrollTop = chat.scrollHeight;
+
+  return bubble;
+}
+
+async function sendMessage() {
+  const text = input.value.trim();
+  if (!text || busy) return;
+
+  input.value = "";
+  input.style.height = "27px";
+  addMessage("user", text);
+
+  history.push({ role: "user", content: text });
+
+  const replyBubble = addMessage("assistant", "");
+  busy = true;
+  sendButton.disabled = true;
+
+  const controller = new AbortController();
+
+  try {
+    const messages = [
+      {
+        role: "system",
+        content: "You are Nova, a helpful, friendly and clear AI assistant. Answer naturally and concisely. Explain things simply when useful."
+      },
+      ...history.slice(-5)
+    ];
+
+    const response = await fetch(API, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      signal: controller.signal,
+      body: JSON.stringify({
+        model: "qwen2.5",
+        messages: messages,
+        max_tokens: limits[mode],
+        temperature: 0.7,
+        stream: true
+      })
+    });
+
+    if (!response.ok) {
+      throw new Error("Server error: " + response.status);
+    }
+
+    const reader = response.body.getReader();
+    const decoder = new TextDecoder();
+    let buffer = "";
+    let fullReply = "";
+
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) break;
+
+      buffer += decoder.decode(value, { stream: true });
+
+      const lines = buffer.split("\n");
+      buffer = lines.pop() || "";
+
+      for (const line of lines) {
+        if (!line.startsWith("data:")) continue;
+
+        const data = line.slice(5).trim();
+        if (!data || data === "[DONE]") continue;
+
+        try {
+          const json = JSON.parse(data);
+          const piece = json.choices?.[0]?.delta?.content || "";
+
+          if (piece) {
+            fullReply += piece;
+            replyBubble.textContent = fullReply;
+            chat.scrollTop = chat.scrollHeight;
+          }
+        } catch (e) {
+          // Ignore incomplete or non-JSON stream lines.
+        }
+      }
+    }
+
+    if (!fullReply) {
+      fullReply = "I didn't receive a response. Please try again.";
+      replyBubble.textContent = fullReply;
+    }
+
+    history.push({ role: "assistant", content: fullReply });
+
+  } catch (error) {
+    replyBubble.textContent =
+      "Couldn't connect to Nova's local server. Make sure llama-server is running in Termux, then try again.";
+    console.error(error);
+  } finally {
+    busy = false;
+    sendButton.disabled = false;
+    input.focus();
+    chat.scrollTop = chat.scrollHeight;
+  }
+}
+
+sendButton.addEventListener("click", sendMessage);
+
+input.addEventListener("keydown", event => {
+  if (event.key === "Enter" && !event.shiftKey) {
+    event.preventDefault();
+    sendMessage();
+  }
+});
+
+input.addEventListener("input", () => {
+  input.style.height = "27px";
+  input.style.height = Math.min(input.scrollHeight, 120) + "px";
+});
+
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("./sw.js").catch(console.error);
 }
 </script>
 </body>
