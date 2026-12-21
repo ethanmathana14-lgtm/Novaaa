@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#080e1c">
+<title>Nova AI</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#080e1c;color:#eef4ff;font-family:Arial,sans-serif}
+header{padding:20px;background:#101a2e;border-bottom:1px solid #263653;display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:22px;font-weight:bold;letter-spacing:4px;color:#8bbaff}
+button{background:#263d70;color:white;border:0;padding:12px;border-radius:12px}
+main{max-width:750px;margin:auto;padding:20px}
+#welcome{text-align:center;margin-top:100px}
+h1{font-size:34px}
+.muted{color:#93a5c4}
+#messages{padding-bottom:120px}
+.message{padding:14px;margin:12px 0;border-radius:15px;white-space:pre-wrap;line-height:1.5}
+.user{background:#284c87;margin-left:35px}
+.bot{background:#14223a;margin-right:35px}
+footer{position:fixed;bottom:0;left:0;right:0;background:#080e1c;padding:12px}
+.inputbox{max-width:750px;margin:auto;display:flex;gap:8px}
+textarea{flex:1;background:#14223a;color:white;border:1px solid #344969;border-radius:14px;padding:14px;resize:none}
+#send{background:#477ed0;font-weight:bold}
+</style>
+</head>
+<body>
+<header>
+ <div class="logo">✦ NOVA</div>
+ <button onclick="newChat()">＋ New chat</button>
+</header>
+<main>
+ <section id="welcome">
+  <h1>Your AI. Your space.</h1>
+  <p class="muted">What would you like to explore?</p>
+ </section>
+ <div id="messages"></div>
+</main>
+<footer>
+ <div class="inputbox">
+  <textarea id="prompt" rows="1" placeholder="Message Nova..."></textarea>
+  <button id="send" onclick="sendMessage()">➤</button>
+ </div>
+</footer>
+<script>
+const API="http://127.0.0.1:8080/v1/chat/completions";
+let history=[];
+
+function addMessage(text,type){
+ const box=document.createElement("div");
+ box.className="message "+type;
+ box.textContent=text;
+ document.getElementById("messages").appendChild(box);
+ window.scrollTo(0,document.body.scrollHeight);
+ return box;
+}
+
+async function sendMessage(){
+ const input=document.getElementById("prompt");
+ const text=input.value.trim();
+ if(!text)return;
+ input.value="";
+ document.getElementById("welcome").style.display="none";
+ addMessage(text,"user");
+ history.push({role:"user",content:text});
+ const loading=addMessage("Thinking...","bot");
+ document.getElementById("send").disabled=true;
+ try{
+  const response=await fetch(API,{
+   method:"POST",
+   headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({
+    model:"qwen2.5",
+    messages:[
+     {role:"system",content:"You are Nova, a helpful and concise AI assistant. Answer clearly and quickly."},
+     ...history
+    ],
+    max_tokens:350,
+    temperature:0.7
+   })
+  });
+  if(!response.ok)throw new Error("Server error "+response.status);
+  const data=await response.json();
+  const answer=data.choices[0].message.content;
+  loading.textContent=answer;
+  history.push({role:"assistant",content:answer});
+ }catch(error){
+  loading.textContent="Couldn't connect to Nova. Check that the Termux AI server is running and browser access is allowed.";
+  history.pop();
+ }finally{
+  document.getElementById("send").disabled=false;
+ }
+}
+
+function newChat(){
+ history=[];
+ document.getElementById("messages").innerHTML="";
+ document.getElementById("welcome").style.display="block";
+}
+document.getElementById("prompt").addEventListener("keydown",e=>{
+ if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();sendMessage();}
+});
+</script>
+</body>
+</html>
