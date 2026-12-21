@@ -707,15 +707,7 @@ alert(
 $("aboutButton").addEventListener("click", () => {
   showModal("About Nova", "Nova is your personal AI assistant.");
 });
-$("newChatButton").addEventListener("click", createNewChat);
-$("sendButton").addEventListener("click", sendMessage);
 
-$("messageInput").addEventListener("keydown", (e) => {
-  if (e.key === "Enter" && !e.shiftKey) {
-    e.preventDefault();
-    sendMessage();
-  }
-});
 
 loadChats();
 renderAll();
