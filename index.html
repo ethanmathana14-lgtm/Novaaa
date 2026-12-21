@@ -198,7 +198,19 @@ const stopButton = document.getElementById("stop");
 const statusText = document.getElementById("statusText");
 const toastElement = document.getElementById("toast");
 
+const STORAGE_KEY = "nova-chat-history-v1";
+
 let history = [];
+
+try {
+  const saved = localStorage.getItem(STORAGE_KEY);
+  if (saved) {
+    const parsed = JSON.parse(saved);
+    if (Array.isArray(parsed)) history = parsed;
+  }
+} catch (error) {
+  history = [];
+}
 let mode = "Fast";
 let busy = false;
 let controller = null;
