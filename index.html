@@ -601,8 +601,9 @@ if(searchMatch){
     "Title: "+result.title+"\n"+
     "Summary: "+result.summary+"\n"+
     "Source: "+result.source;
-}
+
 searchSource=result.source||"";
+}
 
 const response=await fetch(API_URL,{
 method:"POST",
