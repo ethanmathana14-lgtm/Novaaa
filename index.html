@@ -125,21 +125,64 @@ function deleteChat(id){if(!confirm('Delete this conversation?'))return;chats=ch
 function renameChat(id){const c=chats.find(x=>x.id===id);if(!c)return;const n=prompt('New conversation name:',c.title);if(n&&n.trim()){c.title=n.trim().slice(0,70);c.updated=Date.now();save();renderChatList()}}
 function updateTitle(c){if(c.title!=='New conversation')return;const m=c.messages.find(x=>x.role==='user');if(m)c.title=m.content.replace(/\s+/g,' ').slice(0,38)+(m.content.length>38?'…':'')}
 function renderAll(){renderChatList();renderMessages()}
-function renderChatList(){const list=$('chatList');list.replaceChildren();const shown=chats.filter(c=>(!showPinnedOnly||c.pinned)&&(!searchFilter||c.title.toLowerCase().includes(searchFilter.toLowerCase())));$('chatHeading').textContent=showPinnedOnly?'Pinned conversations':'Recent conversations';if(!shown.length){const e=document.createElement('div');e.textContent='No conversations found.';e.style.cssText='padding:12px;color:#788398;font-size:12px';list.append(e);return}shown.forEach(c=>{const item=document.createElement('div');item.className='chat-item'+(c.id===activeChatId?' active':'');const title=document.createElement('span');title.className='chat-title';title.textContent=(c.pinned?'☆ ':'')+c.title;const make=(label,tip,fn)=>{const b=document.createElement('button');b.className='chat-action';b.textContent=label;b.title=tip;b.addEventListener('click',e=>{e.stopPropagation();fn()});return b};item.append(title,make('✎','Rename',()=>renameChat(c.id)),make(c.pinned?'★':'☆','Pin or unpin',()=>{c.pinned=!c.pinned;save();renderChatList()}),make('×','Delete',()=>deleteChat(c.id)));item.addEventListener('click',()=>selectChat(c.id));list.append(item)})}
-function renderMessages(){messagesEl.replaceChildren();const c=activeChat();if(!c||!c.messages.length){const w=document.createElement('div');w.className='welcome';w.innerHTML='<div class="orb"></div><h1>Meet <span class="gold">Aether.</span></h1><p>Your personal AI assistant. Learn, explore ideas, solve problems and discover information.</p><div class="prompt-grid"><button class="prompt-card" data-prompt="Teach me something fascinating about space."><strong>✧ Learn something</strong><span>Explore a fascinating idea</span></button><button class="prompt-card" data-prompt="Help me brainstorm some creative ideas."><strong>✎ Brainstorm</strong><span>Develop an interesting idea</span></button><button class="prompt-card" data-prompt="search NASA"><strong>⌕ Research</strong><span>Look up a topic</span></button><button class="prompt-card" data-prompt="Challenge me with a difficult logic puzzle."><strong>◈ Challenge me</strong><span>Test your thinking</span></button></div>';messagesEl.append(w);return}c.messages.forEach(m=>{const row=document.createElement('div');row.className='message-row '+m.role;const av=document.createElement('div');av.className='avatar';av.textContent=m.role==='user'?'YOU':'A';const body=document.createElement('div');body.className='message-body';const role=document.createElement('div');role.className='message-role';role.textContent=m.role==='user'?'YOU':'AETHER';const content=document.createElement('div');content.className='message-text';content.textContent=m.content||'';if(m.pending){content.className+=' typing';content.textContent='Aether is thinking…'}body.append(role,content);row.append(av,body);messagesEl.append(row)});messagesEl.scrollTop=messagesEl.scrollHeight}
-const scrollBottom=$('scrollBottom');
 
-function updateScrollButton(){
-const distance=messagesEl.scrollHeight-messagesEl.scrollTop-messagesEl.clientHeight;
-scrollBottom.classList.toggle('show',distance>180);
+function renderMessages(){
+messagesEl.replaceChildren();
+const c=activeChat();
+
+if(!c||!c.messages.length){
+const hour=new Date().getHours();
+const greeting=hour<12?'Good morning':hour<17?'Good afternoon':'Good evening';
+
+const w=document.createElement('div');
+w.className='welcome';
+
+w.innerHTML=
+'<div class="orb"></div>'+
+'<h1>'+greeting+', meet <span class="gold">Aether.</span></h1>'+
+'<p>Your personal AI assistant. Learn, explore ideas, solve problems and discover information.</p>'+
+'<div class="prompt-grid">'+
+'<button class="prompt-card" data-prompt="Teach me something fascinating about space."><strong>✧ Learn something</strong><span>Explore a fascinating idea</span></button>'+
+'<button class="prompt-card" data-prompt="Help me brainstorm some creative ideas."><strong>✎ Brainstorm</strong><span>Develop an interesting idea</span></button>'+
+'<button class="prompt-card" data-prompt="search NASA"><strong>⌕ Research</strong><span>Look up a topic</span></button>'+
+'<button class="prompt-card" data-prompt="Challenge me with a difficult logic puzzle."><strong>◈ Challenge me</strong><span>Test your thinking</span></button>'+
+'</div>';
+
+messagesEl.append(w);
+return;
 }
 
-scrollBottom.addEventListener('click',()=>{
-messagesEl.scrollTo({
-top:messagesEl.scrollHeight,
-behavior:'smooth'
+c.messages.forEach(m=>{
+const row=document.createElement('div');
+row.className='message-row '+m.role;
+
+const av=document.createElement('div');
+av.className='avatar';
+av.textContent=m.role==='user'?'YOU':'A';
+
+const body=document.createElement('div');
+body.className='message-body';
+
+const role=document.createElement('div');
+role.className='message-role';
+role.textContent=m.role==='user'?'YOU':'AETHER';
+
+const content=document.createElement('div');
+content.className='message-text';
+content.textContent=m.content||'';
+
+if(m.pending){
+content.className+=' typing';
+content.textContent='Aether is thinking…';
+}
+
+body.append(role,content);
+row.append(av,body);
+messagesEl.append(row);
 });
-});
+
+messagesEl.scrollTop=messagesEl.scrollHeight;
+}
 
 messagesEl.addEventListener('scroll',updateScrollButton);
 function closeSidebar(){$('sidebar').classList.remove('open');$('overlay').classList.remove('open')}
