@@ -22,6 +22,24 @@
 .composer{max-width:850px;margin:auto;background:#121a28;border:1px solid rgba(214,181,109,.28);border-radius:17px;display:flex;align-items:flex-end;gap:10px;padding:10px 11px;box-shadow:0 10px 40px #0005}.composer:focus-within{border-color:#d6b56d88}#prompt{flex:1;min-width:0;resize:none;max-height:140px;min-height:27px;border:0;outline:0;background:transparent;color:var(--text);padding:5px 3px;font-size:14px;line-height:1.5}#prompt::placeholder{color:#748096}.send-button{width:38px;height:38px;flex-shrink:0;border:0;border-radius:12px;background:linear-gradient(135deg,#e6c77f,#b58d4b);color:#111;font-size:17px;font-weight:900}.send-button:disabled{opacity:.65}.composer-hint{text-align:center;font-size:10px;color:#6f7b90;margin:9px 0 0}
 .overlay{display:none}.modal{display:none;position:fixed;inset:0;background:#0009;z-index:20;align-items:center;justify-content:center;padding:20px}.modal.open{display:flex}.modal-box{width:min(480px,100%);background:#121a28;border:1px solid var(--line);border-radius:17px;padding:20px}.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px}.modal-head h3{margin:0;font-size:16px}.modal-content{font-size:13px;color:#bbc4d2;line-height:1.7}.modal-close{background:transparent;border:0;color:var(--muted);font-size:20px}.modal-content button{border:1px solid var(--line);background:var(--panel2);color:var(--text);padding:9px 12px;border-radius:9px;margin:5px 5px 5px 0}.modal-content input{width:100%;padding:10px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--text)}
 @media(max-width:700px){.sidebar{position:fixed;left:0;top:0;bottom:0;transform:translateX(-105%);width:285px}.sidebar.open{transform:translateX(0)}.overlay.open{display:block;position:fixed;inset:0;background:#0009;z-index:4}.topbar{padding:0 12px}.messages{padding:24px 15px}.composer-wrap{padding-left:12px;padding-right:12px}.welcome{margin-top:6vh}.prompt-grid{gap:8px}.prompt-card{padding:12px}.status{display:none}.option-bar{gap:6px}.option-chip{padding:7px 9px;font-size:10px}}
+
+  #scrollBottom{
+position:absolute;
+right:25px;
+bottom:175px;
+width:42px;
+height:42px;
+border-radius:50%;
+border:1px solid var(--line);
+background:var(--panel2);
+color:var(--gold);
+font-size:23px;
+cursor:pointer;
+z-index:3;
+display:none;
+box-shadow:0 4px 15px #0005;
+}
+#scrollBottom.show{display:block}
 </style>
 </head>
 <body>
@@ -39,6 +57,7 @@
 <main class="main">
   <header class="topbar"><div class="top-left"><button class="icon-button" id="menuButton" aria-label="Open menu">☰</button><div><div class="top-title">Aether</div><div class="status" id="status">Local AI ready</div></div></div><div class="top-right"><select class="mode-select" id="modeSelect" aria-label="Response mode"><option value="fast">⚡ Fast</option><option value="balanced" selected>◈ Balanced</option><option value="detailed">✦ Detailed</option></select></div></header>
   <section class="messages" id="messages"></section>
+<button id="scrollBottom" title="Scroll to latest message" aria-label="Scroll to latest message">↓</button>
   <div class="composer-wrap">
     <div class="option-bar" aria-label="Message options">
       <button type="button" class="option-chip" data-option="thinkDeeper" aria-pressed="false">🧠 Think deeper</button>
@@ -74,6 +93,21 @@ function updateTitle(c){if(c.title!=='New conversation')return;const m=c.message
 function renderAll(){renderChatList();renderMessages()}
 function renderChatList(){const list=$('chatList');list.replaceChildren();const shown=chats.filter(c=>(!showPinnedOnly||c.pinned)&&(!searchFilter||c.title.toLowerCase().includes(searchFilter.toLowerCase())));$('chatHeading').textContent=showPinnedOnly?'Pinned conversations':'Recent conversations';if(!shown.length){const e=document.createElement('div');e.textContent='No conversations found.';e.style.cssText='padding:12px;color:#788398;font-size:12px';list.append(e);return}shown.forEach(c=>{const item=document.createElement('div');item.className='chat-item'+(c.id===activeChatId?' active':'');const title=document.createElement('span');title.className='chat-title';title.textContent=(c.pinned?'☆ ':'')+c.title;const make=(label,tip,fn)=>{const b=document.createElement('button');b.className='chat-action';b.textContent=label;b.title=tip;b.addEventListener('click',e=>{e.stopPropagation();fn()});return b};item.append(title,make('✎','Rename',()=>renameChat(c.id)),make(c.pinned?'★':'☆','Pin or unpin',()=>{c.pinned=!c.pinned;save();renderChatList()}),make('×','Delete',()=>deleteChat(c.id)));item.addEventListener('click',()=>selectChat(c.id));list.append(item)})}
 function renderMessages(){messagesEl.replaceChildren();const c=activeChat();if(!c||!c.messages.length){const w=document.createElement('div');w.className='welcome';w.innerHTML='<div class="orb"></div><h1>Meet <span class="gold">Aether.</span></h1><p>Your personal AI assistant. Learn, explore ideas, solve problems and discover information.</p><div class="prompt-grid"><button class="prompt-card" data-prompt="Teach me something fascinating about space."><strong>✧ Learn something</strong><span>Explore a fascinating idea</span></button><button class="prompt-card" data-prompt="Help me brainstorm some creative ideas."><strong>✎ Brainstorm</strong><span>Develop an interesting idea</span></button><button class="prompt-card" data-prompt="search NASA"><strong>⌕ Research</strong><span>Look up a topic</span></button><button class="prompt-card" data-prompt="Challenge me with a difficult logic puzzle."><strong>◈ Challenge me</strong><span>Test your thinking</span></button></div>';messagesEl.append(w);return}c.messages.forEach(m=>{const row=document.createElement('div');row.className='message-row '+m.role;const av=document.createElement('div');av.className='avatar';av.textContent=m.role==='user'?'YOU':'A';const body=document.createElement('div');body.className='message-body';const role=document.createElement('div');role.className='message-role';role.textContent=m.role==='user'?'YOU':'AETHER';const content=document.createElement('div');content.className='message-text';content.textContent=m.content||'';if(m.pending){content.className+=' typing';content.textContent='Aether is thinking…'}body.append(role,content);row.append(av,body);messagesEl.append(row)});messagesEl.scrollTop=messagesEl.scrollHeight}
+const scrollBottom=$('scrollBottom');
+
+function updateScrollButton(){
+const distance=messagesEl.scrollHeight-messagesEl.scrollTop-messagesEl.clientHeight;
+scrollBottom.classList.toggle('show',distance>180);
+}
+
+scrollBottom.addEventListener('click',()=>{
+messagesEl.scrollTo({
+top:messagesEl.scrollHeight,
+behavior:'smooth'
+});
+});
+
+messagesEl.addEventListener('scroll',updateScrollButton);
 function closeSidebar(){$('sidebar').classList.remove('open');$('overlay').classList.remove('open')}
 function openSidebar(){$('sidebar').classList.add('open');$('overlay').classList.add('open')}
 function setBusy(v){isGenerating=v;sendButton.textContent=v?'■':'➤';sendButton.title=v?'Stop generating':'Send message';sendButton.setAttribute('aria-label',v?'Stop generating':'Send message')}
