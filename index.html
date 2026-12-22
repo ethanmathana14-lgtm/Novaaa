@@ -61,13 +61,13 @@ async function readStream(response,onText){if(!response.ok){let detail='';try{de
 async function sendMessage(text){if(isGenerating){stopGeneration();return}const value=(text??promptEl.value).trim();if(!value)return;let c=activeChat();if(!c){createChat(false);c=activeChat()}promptEl.value='';promptEl.style.height='auto';c.messages.push({role:'user',content:value});const answer={role:'assistant',content:'',pending:true};c.messages.push(answer);updateTitle(c);c.updated=Date.now();save();renderAll();setBusy(true);controller=new AbortController();const signal=controller.signal;setStatus('Connecting to local AI…');try{let context='';const isSearch=/^search\s+/i.test(value);if(isSearch){const q=value.replace(/^search\s+/i,'').trim();setStatus('Researching…');const result=await research(q,signal);if(result)context='\n\nResearch context (source: '+result.source+'):\n'+result.title+'\n'+result.summary+(result.url?'\nSource URL: '+result.url:'');else context='\n\nNo research result was found. Be transparent that live research was unavailable.'}const settings=modeSettings();const history=c.messages.filter(m=>!m.pending).slice(0,-1).filter(m=>m.role==='user'||m.role==='assistant').slice(-12);const payload={model:'local-model',messages:[{role:'system',content:systemPrompt()+context},...history,{role:'user',content:value}],stream:true,max_tokens:settings.max_tokens,temperature:settings.temperature,chat_template_kwargs:{enable_thinking:false}};setStatus('Aether is responding…');const response=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload),signal});await readStream(response,chunk=>{answer.content+=chunk;renderMessages()});if(!answer.content.trim())answer.content='The server connected but returned an empty response. Check the model server log.';answer.pending=false;c.updated=Date.now();save();renderMessages();setStatus('Local AI ready')}catch(e){answer.pending=false;if(e.name==='AbortError'){if(!answer.content)answer.content='Generation stopped.'}else{answer.content=(answer.content?answer.content+'\n\n':'')+'Connection error: '+e.message+'\n\nCheck that llama-server is running on port 8080. If this page is opened from GitHub Pages, the browser may block its connection to localhost.'}save();renderMessages();setStatus(e.name==='AbortError'?'Stopped':'Connection problem')}finally{controller=null;setBusy(false);promptEl.focus()}}
 function showModal(title,html){$('modalTitle').textContent=title;$('modalContent').innerHTML=html;$('modal').classList.add('open')}
 function closeModal(){$('modal').classList.remove('open')}
-async function testConnection(){const b=$('testConnection');b.textContent='Testing…';b.disabled=true;try{const r=await fetch('http://127.0.0.1:8080/v1/models');if(!r.ok)throw new Error('HTTP '+r.status);const d=await r.json();$('connectionResult').textContent='Connected. Local model endpoint is responding.';setStatus('Local AI connected')}catch(e){$('connectionResult').textContent='Could not connect: '+e.message+'. Make sure llama-server is running on port 8080.';setStatus('Connection problem')}finally{b.textContent='Test local AI connection';b.disabled=false}}
-sendMessage());
+
+$('sendButton').addEventListener('click',()=>sendMessage());
 
 promptEl.addEventListener('keydown',e=>{
   if(e.key==='Enter'&&!e.shiftKey){
     e.preventDefault();
-    $('sendButton').addEventListener('click',()=>sendMessage());
+    sendMessage();
   }
 });
 
@@ -78,13 +78,11 @@ promptEl.addEventListener('input',()=>{
 
 messagesEl.addEventListener('click',e=>{
   const card=e.target.closest('[data-prompt]');
-  if(card) sendMessage(card.dataset.prompt);
+  if(card)sendMessage(card.dataset.prompt);
 });
 
 $('newChat').addEventListener('click',()=>createChat());
-
 $('menuButton').addEventListener('click',openSidebar);
-
 $('overlay').addEventListener('click',closeSidebar);
 
 $('allChats').addEventListener('click',()=>{
@@ -112,12 +110,11 @@ $('searchChats').addEventListener('click',()=>{
 });
 
 $('settingsButton').addEventListener('click',()=>{
-  showModal(
-    'Settings',
-    '<p><b>Local AI endpoint</b><br>http://127.0.0.1:8080</p>'+
-    '<p><b>Research endpoint</b><br>http://127.0.0.1:8081/search</p>'+
+  showModal('Settings',
+    '<p>Local AI: http://127.0.0.1:8080</p>'+
+    '<p>Research: http://127.0.0.1:8081/search</p>'+
     '<button id="testConnection">Test local AI connection</button>'+
-    '<p id="connectionResult">Connection has not been tested yet.</p>'+
+    '<p id="connectionResult">Not tested yet.</p>'+
     '<button id="clearHistory">Clear all conversation history</button>'
   );
 
@@ -133,18 +130,17 @@ $('settingsButton').addEventListener('click',()=>{
 });
 
 $('aboutButton').addEventListener('click',()=>{
-  showModal(
-    'About Aether',
+  showModal('About Aether',
     '<p>Aether is your personal AI interface.</p>'+
-    '<p>Chat runs through your local llama.cpp server. Research tries your local research service first, then Wikipedia.</p>'+
-    '<p>Your conversation history is stored in this browser on this device.</p>'
+    '<p>Chat runs through your local llama.cpp server.</p>'+
+    '<p>Conversation history is stored in this browser.</p>'
   );
 });
 
 $('modalClose').addEventListener('click',closeModal);
 
 $('modal').addEventListener('click',e=>{
-  if(e.target===$('modal')) closeModal();
+  if(e.target===$('modal'))closeModal();
 });
 
 load();
