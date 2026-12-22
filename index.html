@@ -581,11 +581,32 @@ try{
 const history=chat.messages.slice(0,-1).slice(-6);
 
 let searchContext="";
+let searchContext="";
 let searchSource="";
+
 const searchMatch=value.match(/^search\s+(.+)/i);
 
 if(searchMatch){
   output.textContent="Searching online...";
+
+  const searchResponse=await fetch(
+    SEARCH_API_URL+"?q="+encodeURIComponent(searchMatch[1])
+  );
+
+  if(!searchResponse.ok){
+    throw new Error("Search failed. Check the research server.");
+  }
+
+  const result=await searchResponse.json();
+
+  searchContext=
+    "\n\nONLINE RESEARCH:\n"+
+    "Title: "+result.title+"\n"+
+    "Summary: "+result.summary+"\n"+
+    "Source: "+result.source;
+
+  searchSource=result.source||"";
+}
   const searchResponse=await fetch(
     SEARCH_API_URL+"?q="+encodeURIComponent(searchMatch[1])
   );
