@@ -586,6 +586,307 @@ return {
 }
 }
 
+  
+/* AETHER AI STREAMING */
+async function askAetherWithContext(chat, researchContext, signal) {
+  const mode = $("modeSelect").value;
+
+  const history = chat.messages
+    .slice(0, -1)
+    .slice(-12)
+    .map(m => ({
+      role: m.role,
+      content: m.content
+    }));
+
+  const system = makeSystemPrompt() +
+    (researchContext ? "\n\nRESEARCH CONTEXT:\n" + researchContext : "");
+
+  const response = await fetch(API_URL, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    signal,
+    body: JSON.stringify({
+      model: "local-model",
+      messages: [
+        { role: "system", content: system },
+        ...history
+      ],
+      temperature: mode === "fast" ? 0.55 : 0.7,
+      max_tokens: modeTokens(),
+      stream: true,
+      chat_template_kwargs: { enable_thinking: false }
+    })
+  });
+
+  if (!response.ok) {
+    throw new Error("AI server returned HTTP " + response.status);
+  }
+
+  if (!response.body) {
+    throw new Error("Streaming is unavailable.");
+  }
+
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = "";
+  let answer = "";
+
+  while (true) {
+    const part = await reader.read();
+    if (part.done) break;
+
+    buffer += decoder.decode(part.value, { stream: true });
+
+    const lines = buffer.split("\n");
+    buffer = lines.pop() || "";
+
+    for (const raw of lines) {
+      const line = raw.trim();
+      if (!line.startsWith("data:")) continue;
+
+      const data = line.slice(5).trim();
+      if (data === "[DONE]") return answer;
+
+      try {
+        const json = JSON.parse(data);
+        const token = json.choices?.[0]?.delta?.content;
+
+        if (typeof token === "string" && token) {
+          answer += token;
+          updateStreamingMessage(chat, answer);
+        }
+      } catch (e) {}
+    }
+  }
+
+  return answer;
+}
+
+/* SEND MESSAGE */
+async function sendMessage(text) {
+  if (isGenerating) return;
+
+  const question = (text ?? promptEl.value).trim();
+  if (!question) return;
+
+  let chat = activeChat();
+
+  if (!chat) {
+    createChat(false);
+    chat = activeChat();
+  }
+
+  promptEl.value = "";
+  promptEl.style.height = "auto";
+
+  chat.messages.push({
+    role: "user",
+    content: question
+  });
+
+  updateChatTitle(chat);
+  chat.updated = Date.now();
+  save();
+
+  chat.messages.push({
+    role: "assistant",
+    content: ""
+  });
+
+  renderAll();
+
+  controller = new AbortController();
+  const signal = controller.signal;
+  setBusy(true);
+
+  let researchContext = "";
+
+  try {
+    $("status").textContent = "● Thinking";
+
+    const match = question.match(/^search\s+(.+)/i);
+
+    if (match) {
+      $("status").textContent = "● Researching";
+
+      const result = await research(match[1].trim(), signal);
+
+      if (result) {
+        researchContext =
+          "Title: " + result.title +
+          "\nSource: " + result.source +
+          "\nSummary: " + result.summary +
+          "\nURL: " + (result.url || "Not provided") +
+          "\nUse this source honestly. Do not claim this is a complete web search.";
+
+        chat.messages[chat.messages.length - 2].content =
+          question + "\n[Research retrieved]";
+      } else {
+        researchContext =
+          "The research lookup failed. Do not invent sources or pretend to have searched.";
+      }
+    }
+
+    $("status").textContent = "● Generating";
+
+    const answer = await askAetherWithContext(
+      chat,
+      researchContext,
+      signal
+    );
+
+    const finalAnswer = answer.trim() ||
+      "I couldn't generate a response. Please try again.";
+
+    const last = chat.messages[chat.messages.length - 1];
+
+    if (last?.role === "assistant") {
+      last.content = finalAnswer;
+    }
+
+    if (match && researchContext && !researchContext.includes("lookup failed")) {
+      const sourceMatch = researchContext.match(/Source: (.+)/);
+      const urlMatch = researchContext.match(/URL: (.+)/);
+
+      last.content += "\n\nSource: " +
+        (sourceMatch ? sourceMatch[1] : "Research");
+
+      if (urlMatch && urlMatch[1] !== "Not provided") {
+        last.content += "\n" + urlMatch[1];
+      }
+    }
+
+    chat.updated = Date.now();
+    updateChatTitle(chat);
+    save();
+    renderAll();
+
+    $("status").textContent = "● Local AI ready";
+
+  } catch (error) {
+    const last = chat.messages[chat.messages.length - 1];
+
+    if (error.name === "AbortError") {
+      if (last?.role === "assistant" && !last.content) {
+        last.content = "Generation stopped.";
+      }
+      $("status").textContent = "● Stopped";
+    } else {
+      const message =
+        "I couldn't connect or complete your request.\n\n" +
+        error.message +
+        "\n\nCheck that your local AI server is running on port 8080.";
+
+      if (last?.role === "assistant") {
+        last.content = message;
+      }
+      $("status").textContent = "● Connection issue";
+    }
+
+    save();
+    renderAll();
+
+  } finally {
+    controller = null;
+    setBusy(false);
+    renderChatList();
+  }
+}
+
+/* BUTTON CONNECTIONS */
+$("newChat").addEventListener("click", () => createChat());
+
+$("menuButton").addEventListener("click", openSidebar);
+
+$("overlay").addEventListener("click", closeSidebar);
+
+$("allChats").addEventListener("click", () => {
+  showPinnedOnly = false;
+  $("allChats").classList.add("active");
+  $("pinnedChats").classList.remove("active");
+  renderChatList();
+});
+
+$("pinnedChats").addEventListener("click", () => {
+  showPinnedOnly = true;
+  $("pinnedChats").classList.add("active");
+  $("allChats").classList.remove("active");
+  renderChatList();
+});
+
+$("searchChats").addEventListener("click", () => {
+  const query = window.prompt("Search conversation titles:");
+  if (query === null) return;
+
+  searchFilter = query.trim();
+  renderChatList();
+  closeSidebar();
+});
+
+$("settingsButton").addEventListener("click", () => {
+  $("modalTitle").textContent = "Aether Settings";
+  $("modalContent").textContent =
+    "AI: localhost port 8080. Research: localhost port 8081. " +
+    "Your conversations are stored in this browser.";
+  $("modal").classList.add("open");
+});
+
+$("aboutButton").addEventListener("click", () => {
+  $("modalTitle").textContent = "About Aether";
+  $("modalContent").textContent =
+    "Aether — Intelligence beyond limits. " +
+    "Your personal AI companion powered by local AI.";
+  $("modal").classList.add("open");
+});
+
+$("modalClose").addEventListener("click", () => {
+  $("modal").classList.remove("open");
+});
+
+$("modal").addEventListener("click", e => {
+  if (e.target === $("modal")) {
+    $("modal").classList.remove("open");
+  }
+});
+
+sendButton.addEventListener("click", () => {
+  if (isGenerating) {
+    stopGeneration();
+  } else {
+    sendMessage();
+  }
+});
+
+promptEl.addEventListener("keydown", e => {
+  if (e.key === "Enter" && !e.shiftKey) {
+    e.preventDefault();
+    sendMessage();
+  }
+});
+
+promptEl.addEventListener("input", () => {
+  promptEl.style.height = "auto";
+  promptEl.style.height =
+    Math.min(promptEl.scrollHeight, 140) + "px";
+});
+
+messagesEl.addEventListener("click", e => {
+  const card = e.target.closest("[data-prompt]");
+  if (card) sendMessage(card.dataset.prompt);
+});
+
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") {
+    closeSidebar();
+    $("modal").classList.remove("open");
+  }
+});
+
+/* START AETHER */
+load();
+renderAll();
+
 </script>
 </body>
 </html>
