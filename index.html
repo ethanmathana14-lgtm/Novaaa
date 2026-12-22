@@ -287,6 +287,7 @@ transform:translateX(-105%);width:min(290px,85vw)
 "use strict";
 
 const API_URL="http://127.0.0.1:8080/v1/chat/completions";
+const SEARCH_API_URL="http://127.0.0.1:8081/search";
 const STORAGE_KEY="nova-multichat-v1";
 
 const $=id=>document.getElementById(id);
@@ -579,6 +580,29 @@ controller=new AbortController();
 try{
 const history=chat.messages.slice(0,-1).slice(-6);
 
+let searchContext="";
+
+const searchMatch=value.match(/^search\s+(.+)/i);
+
+if(searchMatch){
+  output.textContent="Searching online...";
+  const searchResponse=await fetch(
+    SEARCH_API_URL+"?q="+encodeURIComponent(searchMatch[1])
+  );
+
+  if(!searchResponse.ok){
+    throw new Error("Search failed. Check that the Nova research server is running.");
+  }
+
+  const result=await searchResponse.json();
+
+  searchContext=
+    "\n\nONLINE RESEARCH:\n"+
+    "Title: "+result.title+"\n"+
+    "Summary: "+result.summary+"\n"+
+    "Source: "+result.source;
+}
+
 const response=await fetch(API_URL,{
 method:"POST",
 headers:{"Content-Type":"application/json"},
@@ -586,7 +610,11 @@ signal:controller.signal,
 body:JSON.stringify({
 messages:[
 {role:"system",content:makeSystemPrompt()},
-...history.map(m=>({role:m.role,content:m.content}))
+...history.map(m=>({role:m.role,content:m.content})),
+...(searchContext?[{
+role:"system",
+content:"Use this online research to answer the user's question. Mention the source when relevant:\n"+searchContext
+}]:[])
 ],
 temperature:0.3,
 max_tokens:modeTokens(),
