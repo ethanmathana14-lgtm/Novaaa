@@ -577,7 +577,7 @@ setBusy(true);
 controller=new AbortController();
 
 try{
-const history=chat.messages.slice(0,-1).slice(-12);
+const history=chat.messages.slice(0,-1).slice(-6);
 
 const response=await fetch(API_URL,{
 method:"POST",
