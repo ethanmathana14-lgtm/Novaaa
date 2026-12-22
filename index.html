@@ -3,254 +3,317 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#070b18">
-<title>Nova — AI Assistant</title>
+<meta name="theme-color" content="#050713">
+<title>Nova 3.0 — AI Assistant</title>
 <style>
-:root{
---bg:#070b18;--panel:#0d1427;--line:rgba(151,170,255,.16);
---text:#f3f6ff;--muted:#9aa8c7;--blue:#6c8cff;--cyan:#58d8ed;
---user:#20345d;--assistant:#101a30;
-}
+:root{--bg:#050713;--panel:#0d1427;--line:rgba(139,155,255,.16);--text:#f4f6ff;--muted:#929fbd;--blue:#6685ff;--purple:#a56bff;--user:#20345d;--assistant:rgba(16,26,48,.9)}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,sans-serif;min-height:100dvh;overflow:hidden}
-button,input,textarea,select{font:inherit}
-button{cursor:pointer;color:inherit}
-.app{height:100dvh;display:flex;overflow:hidden;background:radial-gradient(ellipse at 70% -10%,#415cbe33,transparent 42%),var(--bg)}
-.sidebar{width:280px;flex:0 0 280px;background:#0a1020;border-right:1px solid var(--line);display:flex;flex-direction:column;padding:18px 13px;z-index:5;transition:transform .25s}
-.brand{display:flex;align-items:center;gap:11px;padding:5px 8px 20px;font-weight:800;font-size:20px}
-.brand-mark{width:36px;height:36px;border-radius:13px;display:grid;place-items:center;background:linear-gradient(135deg,#6287ff,#63d7e8);color:#061022;font-weight:900}
-.new-chat{width:100%;border:1px solid #7895ff55;background:linear-gradient(110deg,#223d7c,#172b58);padding:12px;border-radius:13px;text-align:left;font-weight:700}
-.side-tools{display:flex;gap:7px;margin-top:10px}
-.side-tools button,.sidebar-foot button{flex:1;border:1px solid var(--line);background:#111b31;padding:9px;border-radius:10px;font-size:12px}
-.chat-search{margin-top:12px;width:100%;border:1px solid var(--line);background:#0b1326;color:var(--text);border-radius:10px;padding:10px;outline:none}
-.side-label{font-size:11px;color:var(--muted);letter-spacing:1.3px;font-weight:800;margin:23px 9px 9px}
-.chat-list{overflow:auto;flex:1;margin-top:8px}
-.chat-item{width:100%;display:flex;gap:8px;text-align:left;border:0;background:transparent;color:var(--muted);padding:10px;border-radius:10px;font-size:13px}
-.chat-item.active,.chat-item:hover{background:#172442;color:var(--text)}
-.chat-item .chat-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
-.sidebar-foot{border-top:1px solid var(--line);padding-top:12px;display:flex;gap:8px}
-.main{min-width:0;flex:1;display:flex;flex-direction:column}
-.topbar{height:62px;flex:0 0 62px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px;padding:0 20px;background:#080e1d}
-.icon-btn{width:38px;height:38px;border:1px solid var(--line);border-radius:12px;background:#111b31}
-.top-title{font-weight:750}
-.status{font-size:11px;color:#7ee0bd;margin-left:auto}
-.mode-select{border:1px solid var(--line);background:#111b31;color:var(--text);padding:8px;border-radius:10px;font-size:12px}
-.messages{flex:1;overflow:auto;padding:30px max(20px,calc((100% - 820px)/2))}
-.welcome{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px 0}
-.nova-orb{width:82px;height:82px;border-radius:28px;display:grid;place-items:center;background:linear-gradient(135deg,#6287ff,#65dce9);margin-bottom:20px}
-.nova-orb span{font-size:42px;font-weight:900;color:#071124}
-h1{font-size:clamp(29px,5vw,42px);margin:0 0 9px}
-.gradient-text{background:linear-gradient(90deg,#8ba7ff,#6de4ee);background-clip:text;color:transparent}
-.welcome-sub{color:var(--muted);margin:0 0 27px}
-.quick-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;width:min(100%,690px)}
-.quick-card{border:1px solid var(--line);background:linear-gradient(145deg,#121f3a,#0d162b);border-radius:16px;padding:17px 14px;text-align:left;min-height:145px}
-.quick-icon{font-size:24px;margin-bottom:12px}
-.quick-card strong{display:block;margin-bottom:6px}
-.quick-card small{color:var(--muted);line-height:1.45}
-.message{display:flex;gap:12px;margin:0 auto 23px;max-width:820px;align-items:flex-start}
-.avatar{width:34px;height:34px;flex:0 0 34px;border-radius:12px;display:grid;place-items:center;font-weight:800;background:linear-gradient(135deg,#6388ff,#61d9e9);color:#061022}
-.message.user .avatar{background:#263b67;color:#dce8ff}
-.message-body{min-width:0;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere;padding:4px 0}
-.message.user .message-body{background:var(--user);padding:10px 14px;border-radius:14px 14px 4px 14px}
-.message.assistant .message-body{background:var(--assistant);border:1px solid var(--line);padding:11px 15px;border-radius:4px 14px 14px 14px}
-.composer-wrap{padding:12px 20px max(16px,env(safe-area-inset-bottom));background:linear-gradient(transparent,#070b18 25%)}
-.composer{max-width:820px;margin:auto;border:1px solid #718dff55;background:#101a30;border-radius:18px;padding:8px 9px 8px 15px;display:flex;align-items:flex-end;gap:9px}
-#prompt{flex:1;resize:none;max-height:130px;min-height:42px;border:0;outline:0;background:transparent;color:var(--text);padding:10px 0;line-height:1.4}
-#prompt::placeholder{color:#7f8ba9}
-.send-btn{width:42px;height:42px;border:0;border-radius:13px;background:linear-gradient(135deg,#6e91ff,#5bd5e8);color:#061022;font-size:18px;font-weight:900}
-.send-btn:disabled{opacity:.45}
-.composer-hint{text-align:center;color:#7784a3;font-size:10px;margin-top:8px}
-.overlay{display:none;position:fixed;inset:0;background:#0009;z-index:4}
-.modal{position:fixed;inset:0;display:none;place-items:center;background:#0009;z-index:10;padding:20px}
-.modal-card{width:min(100%,390px);background:#111b31;border:1px solid var(--line);border-radius:18px;padding:20px}
-.modal-card h2{margin:0 0 12px}
-.modal-card p{color:var(--muted);line-height:1.55;white-space:pre-line}
-.modal-card button{border:1px solid var(--line);background:#1b2b4d;padding:9px 14px;border-radius:10px}
-@media(max-width:720px){
-.sidebar{position:fixed;inset:0 auto 0 0;transform:translateX(-105%);box-shadow:0 18px 55px #0008}
+html,body{margin:0;width:100%;height:100%;overflow:hidden}
+body{background:var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+button,input,textarea,select{font:inherit}button{cursor:pointer;color:inherit}
+#universe{position:fixed;inset:0;width:100%;height:100%;z-index:-2;pointer-events:none}
+.background-glow{position:fixed;inset:-30%;z-index:-3;pointer-events:none;background:radial-gradient(ellipse at 18% 20%,rgba(50,75,190,.25),transparent 38%),radial-gradient(ellipse at 80% 70%,rgba(115,45,190,.22),transparent 40%),radial-gradient(ellipse at 50% 100%,rgba(25,110,180,.13),transparent 42%);animation:glowMove 16s ease-in-out infinite alternate}
+@keyframes glowMove{to{transform:translate(3%,2%) scale(1.12)}}
+.app{height:100dvh;display:flex;position:relative}
+.sidebar{width:285px;flex:0 0 285px;height:100%;background:rgba(7,11,25,.88);border-right:1px solid var(--line);backdrop-filter:blur(24px);display:flex;flex-direction:column;padding:19px 14px;z-index:5;transition:transform .25s}
+.brand{display:flex;align-items:center;gap:12px;padding:4px 8px 22px}
+.brand-logo{width:39px;height:39px;border-radius:13px;display:grid;place-items:center;font-size:21px;font-weight:850;background:linear-gradient(135deg,#477dff,#a45bff);box-shadow:0 0 25px #596eff66}
+.brand-name{font-size:21px;font-weight:800;letter-spacing:1px}.brand-version{font-size:10px;color:var(--muted);letter-spacing:2px}
+.side-button,.side-tools button{width:100%;border:1px solid var(--line);background:rgba(255,255,255,.035);border-radius:11px;padding:11px 12px;text-align:left;margin-bottom:8px}
+.side-button.primary{background:linear-gradient(110deg,#4168e8,#8655d9);border:0;box-shadow:0 5px 20px #536aff33;font-weight:700}
+.side-button:hover,.side-tools button:hover{background:rgba(102,133,255,.16)}
+#searchChats{width:100%;padding:10px 12px;border-radius:10px;background:#111831;border:1px solid var(--line);color:white;outline:none;margin:5px 0 8px}
+.side-tools{display:flex;gap:7px}.side-tools button{flex:1;text-align:center;padding:9px 5px;font-size:12px}
+.side-heading{color:#7782a5;font-size:10px;letter-spacing:1.8px;font-weight:700;margin:19px 8px 8px}
+#chatList{overflow:auto;flex:1;min-height:60px}
+.chat-item{display:flex;align-items:center;gap:7px;padding:9px;border-radius:10px;margin:3px 0;color:#b7bfd8;font-size:13px}
+.chat-item:hover,.chat-item.active{background:#20294b;color:white}
+.chat-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;cursor:pointer}
+.chat-actions{display:flex;gap:2px}.chat-actions button{border:0;background:transparent;color:#aeb9da;padding:3px 4px;border-radius:5px}
+.chat-actions button:hover{background:#ffffff1a}
+.side-bottom{border-top:1px solid var(--line);padding-top:12px}
+.main{flex:1;min-width:0;display:flex;flex-direction:column;height:100%}
+.topbar{height:64px;flex-shrink:0;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 22px;border-bottom:1px solid rgba(139,155,255,.1);background:rgba(5,7,19,.35);backdrop-filter:blur(12px)}
+.top-left{display:flex;align-items:center;gap:11px;min-width:0}
+.icon-button{border:1px solid var(--line);background:rgba(255,255,255,.05);border-radius:10px;width:39px;height:39px}
+.top-label{font-size:13px;color:#c2cbea;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top-right{display:flex;align-items:center;gap:9px}.status{font-size:11px;color:#7ee0bd;white-space:nowrap}
+.mode-select{background:#111831;color:#e5eaff;border:1px solid var(--line);padding:9px 10px;border-radius:10px;font-size:12px}
+.workspace{flex:1;min-height:0;display:flex;flex-direction:column;max-width:1050px;width:100%;margin:auto;padding:0 24px}
+#messages{flex:1;overflow-y:auto;padding:25px 0 18px;scrollbar-width:thin;scrollbar-color:#333d66 transparent}
+.welcome{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:22px 0 30px}
+.nova-orb{width:104px;height:104px;border-radius:50%;display:grid;place-items:center;position:relative;background:radial-gradient(circle at 35% 25%,#b6d4ff,#5278ff 35%,#713bd0 72%,#15133e);box-shadow:0 0 35px #537bff88,0 0 90px #874bff44;animation:orbFloat 4s ease-in-out infinite}
+.nova-orb:before{content:"";position:absolute;inset:-9px;border-radius:50%;border:1px solid #8b9aff66;box-shadow:0 0 25px #6d75ff55;animation:orbRing 5s linear infinite}
+.nova-orb span{font-size:48px;font-weight:850;color:white;text-shadow:0 3px 15px #17245f}
+@keyframes orbFloat{50%{transform:translateY(-9px)}}@keyframes orbRing{to{transform:rotate(360deg)}}
+.welcome h1{font-size:clamp(29px,5vw,43px);margin:26px 0 8px;letter-spacing:-1.5px}
+.gradient-text{background:linear-gradient(90deg,#7ca6ff,#c18aff,#6be5ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.welcome-sub{color:var(--muted);font-size:14px;margin:0 0 26px}
+.quick-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;width:min(100%,650px)}
+.quick-card{text-align:left;padding:16px 15px;min-height:108px;border-radius:16px;border:1px solid var(--line);background:linear-gradient(145deg,rgba(29,40,78,.78),rgba(13,18,40,.78));transition:.2s}
+.quick-card:hover{transform:translateY(-3px);border-color:#778dff88}
+.quick-icon{font-size:23px;margin-bottom:9px}.quick-card strong{display:block;font-size:14px;margin-bottom:5px}.quick-card small{color:var(--muted);font-size:11px;line-height:1.4}
+.message{display:flex;gap:12px;margin:0 0 22px;animation:appear .18s ease}
+@keyframes appear{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+.avatar{width:34px;height:34px;border-radius:11px;flex-shrink:0;display:grid;place-items:center;font-weight:750;font-size:13px;background:linear-gradient(135deg,#456ce9,#9355d8)}
+.message.user .avatar{background:#27304d}
+.message-body{min-width:0;flex:1;padding-top:4px}
+.message-name{font-size:11px;color:#9ba8cb;margin-bottom:7px}
+.message-text{font-size:14px;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere}
+.message.user .message-text{display:inline-block;background:var(--user);padding:10px 13px;border-radius:13px 13px 4px 13px}
+.message.assistant .message-text{background:var(--assistant);border:1px solid var(--line);padding:11px 14px;border-radius:4px 14px 14px 14px}
+.message-text a{color:#9abaff}.message-text pre{white-space:pre-wrap;overflow:auto;background:#080d1d;padding:10px;border-radius:9px}
+.composer-wrap{padding:11px 0 max(17px,env(safe-area-inset-bottom))}
+.composer{display:flex;align-items:flex-end;gap:9px;border:1px solid #6577c066;border-radius:17px;padding:9px;background:rgba(13,19,42,.9);box-shadow:0 10px 45px #0005;backdrop-filter:blur(18px)}
+#prompt{flex:1;resize:none;max-height:130px;min-height:42px;border:0;outline:0;background:transparent;color:white;padding:10px 7px;font-size:14px;line-height:1.5}
+#prompt::placeholder{color:#7782a3}
+#sendButton{width:43px;height:43px;border:0;border-radius:13px;background:linear-gradient(135deg,#4b7cff,#9a59e8);font-size:19px;box-shadow:0 4px 18px #6b69ff44}
+#sendButton:disabled{opacity:.5;cursor:default}
+.composer-note{text-align:center;color:#687392;font-size:10px;margin-top:8px}
+.typing{color:#9eabcf;font-size:13px}.dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:#91a5ff;margin:0 3px;animation:blink 1s infinite alternate}.dot:nth-child(2){animation-delay:.2s}.dot:nth-child(3){animation-delay:.4s}
+@keyframes blink{to{opacity:.2;transform:translateY(-3px)}}
+.overlay{display:none;position:fixed;inset:0;background:#0009;z-index:4}.overlay.show{display:block}
+.modal{position:fixed;inset:0;display:none;place-items:center;background:#0009;z-index:10;padding:18px}.modal.show{display:grid}
+.modal-card{width:min(100%,420px);max-height:85dvh;overflow:auto;background:#111b31;border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 20px 70px #0009}
+.modal-card h2{margin:0 0 12px}.modal-card p{color:var(--muted);line-height:1.55;white-space:pre-line}
+.modal-card button{border:1px solid var(--line);background:#1b2b4d;padding:9px 14px;border-radius:10px;margin:5px 5px 0 0}
+.modal-card input,.modal-card select{width:100%;padding:10px;background:#0a1226;border:1px solid var(--line);border-radius:9px;color:white;margin:6px 0 12px}
+@media(max-width:760px){
+.sidebar{position:fixed;left:0;top:0;bottom:0;transform:translateX(-105%);width:min(290px,85vw);box-shadow:0 18px 55px #0008}
 .sidebar.open{transform:translateX(0)}
-.overlay.open{display:block}
-.topbar{padding:0 12px}
-.messages{padding:20px 14px}
-.quick-grid{grid-template-columns:1fr;width:min(100%,390px)}
-.quick-card{min-height:0;padding:13px}
-.composer-wrap{padding-left:10px;padding-right:10px}
-.mode-select{max-width:110px}
+.topbar{padding:0 12px}.workspace{padding:0 13px}
+.quick-grid{grid-template-columns:1fr;max-width:390px;gap:8px}.quick-card{min-height:0;padding:12px}
+.quick-icon{display:inline-block;margin:0 9px 0 0}
+.status{display:none}.mode-select{max-width:112px}
 }
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
+<div class="background-glow"></div><canvas id="universe"></canvas>
+<div class="overlay" id="overlay"></div>
 <div class="app">
 <aside class="sidebar" id="sidebar">
-<div class="brand"><div class="brand-mark">N</div>NOVA <span style="font-size:10px;color:#8c9ac0;margin-left:auto">2.4</span></div>
-<button class="new-chat" id="newChat">＋ &nbsp; New conversation</button>
-<div class="side-tools"><button id="allChats">All chats</button><button id="pinnedChats">★ Pinned</button></div>
-<input class="chat-search" id="searchChats" placeholder="Search conversations...">
-<div class="side-label">YOUR CONVERSATIONS</div>
-<div class="chat-list" id="chatList"></div>
-<div class="sidebar-foot"><button id="settingsButton">⚙ Settings</button><button id="aboutButton">ⓘ About</button></div>
+  <div class="brand"><div class="brand-logo">N</div><div><div class="brand-name">NOVA</div><div class="brand-version">AI ASSISTANT · 3.0</div></div></div>
+  <button class="side-button primary" id="newChat">＋ New conversation</button>
+  <input id="searchChats" placeholder="⌕ Search conversations..." autocomplete="off">
+  <div class="side-tools"><button id="allChats">All chats</button><button id="pinnedChats">★ Pinned</button></div>
+  <div class="side-heading">YOUR CONVERSATIONS</div><div id="chatList"></div>
+  <div class="side-bottom"><button class="side-button" id="settingsButton">⚙ Settings</button><button class="side-button" id="aboutButton">✦ About Nova</button></div>
 </aside>
-<div class="overlay" id="overlay"></div>
 <main class="main">
-<header class="topbar">
-<button class="icon-btn" id="menuButton">☰</button>
-<div class="top-title">Nova <span style="color:#6f86c5;font-weight:500">AI</span></div>
-<div class="status" id="status">● Local mode</div>
-<select class="mode-select" id="modeSelect">
-<option value="Fast">⚡ Fast</option><option value="Balanced" selected>◈ Balanced</option><option value="Detailed">✦ Detailed</option>
-</select>
-</header>
-<section class="messages" id="messages"></section>
-<div class="composer-wrap">
-<div class="composer">
-<textarea id="prompt" rows="1" placeholder="Message Nova..." autocomplete="off"></textarea>
-<button class="send-btn" id="sendButton">➤</button>
-</div>
-<div class="composer-hint">Nova runs locally · Type <b>search</b> followed by a topic for Wikipedia research</div>
-</div>
-</main>
-</div>
-<div class="modal" id="modal"><div class="modal-card"><h2 id="modalTitle"></h2><p id="modalText"></p><button id="modalClose">Close</button></div></div>
+<header class="topbar"><div class="top-left"><button class="icon-button" id="menuButton" aria-label="Open menu">☰</button><span class="top-label" id="topTitle">Your AI workspace</span></div><div class="top-right"><span class="status" id="status">● Local mode</span><select class="mode-select" id="modeSelect" aria-label="Response mode"><option value="fast">⚡ Fast</option><option value="balanced" selected>✦ Balanced</option><option value="detailed">◎ Detailed</option></select></div></header>
+<section class="workspace"><div id="messages" aria-live="polite"></div><div class="composer-wrap"><div class="composer"><textarea id="prompt" rows="1" placeholder="Ask Nova anything..." autocomplete="off"></textarea><button id="sendButton" title="Send message" aria-label="Send message">➤</button></div><div class="composer-note">NOVA · LOCAL AI · INTERNET RESEARCH AVAILABLE</div></div></section>
+</main></div>
+<div class="modal" id="modal"><div class="modal-card"><h2 id="modalTitle"></h2><div id="modalContent"></div><button id="modalClose">Close</button></div></div>
 <script>
 "use strict";
 const API_URL="http://127.0.0.1:8080/v1/chat/completions";
 const SEARCH_API_URL="http://127.0.0.1:8081/search";
-const STORAGE_KEY="nova-multichat-v2";
+const STORAGE_KEY="nova-multichat-v3";
+const LEGACY_KEYS=["nova-multichat-v2","nova-multichat-v1"];
 const $=id=>document.getElementById(id);
 const messagesEl=$("messages"),promptEl=$("prompt"),sendButton=$("sendButton");
 let chats=[],activeChatId=null,showPinnedOnly=false,isGenerating=false,controller=null;
 
-function makeId(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
-function activeChat(){return chats.find(c=>c.id===activeChatId)}
-function save(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify({chats,activeChatId}))}catch(e){console.warn(e)}}
-function createChat(){
-const chat={id:makeId(),title:"New conversation",messages:[],pinned:false,updated:Date.now()};
-chats.unshift(chat);activeChatId=chat.id;save();renderChatList();renderMessages();closeSidebar();promptEl.focus();
-}
+function makeId(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
+function activeChat(){return chats.find(c=>c.id===activeChatId)||null}
+function save(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(chats))}catch(e){console.warn("Chat save failed",e)}}
 function load(){
-try{const data=JSON.parse(localStorage.getItem(STORAGE_KEY)||"null");if(data&&Array.isArray(data.chats)){chats=data.chats;activeChatId=data.activeChatId}}catch(e){console.warn(e)}
-if(!chats.length){const c={id:makeId(),title:"New conversation",messages:[],pinned:false,updated:Date.now()};chats=[c];activeChatId=c.id}
-if(!activeChat())activeChatId=chats[0].id;
-renderChatList();renderMessages();
+ let saved=null;
+ try{saved=JSON.parse(localStorage.getItem(STORAGE_KEY)||"null")}catch(e){}
+ if(!Array.isArray(saved)){
+  for(const key of LEGACY_KEYS){try{const old=JSON.parse(localStorage.getItem(key)||"null");if(Array.isArray(old)){saved=old;break}if(old&&Array.isArray(old.chats)){saved=old.chats;break}}catch(e){}}
+ }
+ chats=Array.isArray(saved)?saved.map(c=>({id:c.id||makeId(),title:c.title||"New conversation",messages:Array.isArray(c.messages)?c.messages.filter(m=>m&&["user","assistant"].includes(m.role)).map(m=>({role:m.role,content:String(m.content||"")})):[],pinned:!!c.pinned,created:c.created||Date.now(),updated:c.updated||Date.now()})):[];
+ if(!chats.length)createChat(false);else activeChatId=chats[0].id;
+ save();renderAll();
 }
+function createChat(close=true){
+ const chat={id:makeId(),title:"New conversation",messages:[],pinned:false,created:Date.now(),updated:Date.now()};
+ chats.unshift(chat);activeChatId=chat.id;save();renderAll();if(close)closeSidebar();promptEl.focus();
+}
+function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function renderAll(){renderChatList();renderMessages();const c=activeChat();$("topTitle").textContent=c?c.title:"Your AI workspace"}
 function renderChatList(){
-const list=$("chatList");list.innerHTML="";
-const term=$("searchChats").value.trim().toLowerCase();
-chats.filter(c=>(!showPinnedOnly||c.pinned)&&(!term||c.title.toLowerCase().includes(term))).forEach(c=>{
-const item=document.createElement("button");item.className="chat-item"+(c.id===activeChatId?" active":"");
-const name=document.createElement("span");name.className="chat-name";name.textContent=c.title||"New conversation";
-const pin=document.createElement("span");pin.className="pin";pin.textContent=c.pinned?"★":"";
-item.append(pin,name);
-item.addEventListener("click",()=>{activeChatId=c.id;save();renderChatList();renderMessages();closeSidebar()});
-item.addEventListener("contextmenu",e=>{e.preventDefault();c.pinned=!c.pinned;save();renderChatList()});
-list.appendChild(item);
-});
+ const list=$("chatList");list.innerHTML="";
+ const query=$("searchChats").value.trim().toLowerCase();
+ const visible=chats.filter(c=>(!showPinnedOnly||c.pinned)&&(!query||c.title.toLowerCase().includes(query)||c.messages.some(m=>m.content.toLowerCase().includes(query))));
+ if(!visible.length){const empty=document.createElement("div");empty.className="side-heading";empty.textContent=showPinnedOnly?"No pinned chats":"No conversations found";list.appendChild(empty);return}
+ visible.forEach(chat=>{
+  const item=document.createElement("div");item.className="chat-item"+(chat.id===activeChatId?" active":"");
+  const title=document.createElement("div");title.className="chat-title";title.textContent=chat.title;title.title=chat.title;title.addEventListener("click",()=>selectChat(chat.id));
+  const actions=document.createElement("div");actions.className="chat-actions";
+  const pin=document.createElement("button");pin.textContent=chat.pinned?"★":"☆";pin.title=chat.pinned?"Unpin":"Pin";pin.addEventListener("click",e=>{e.stopPropagation();chat.pinned=!chat.pinned;save();renderChatList()});
+  const rename=document.createElement("button");rename.textContent="✎";rename.title="Rename";rename.addEventListener("click",e=>{e.stopPropagation();const next=prompt("Rename conversation:",chat.title);if(next&&next.trim()){chat.title=next.trim().slice(0,70);save();renderAll()}});
+  const del=document.createElement("button");del.textContent="×";del.title="Delete";del.addEventListener("click",e=>{e.stopPropagation();if(!confirm("Delete this conversation?"))return;chats=chats.filter(c=>c.id!==chat.id);if(activeChatId===chat.id)activeChatId=chats[0]?.id||null;if(!activeChatId)createChat(false);save();renderAll()});
+  actions.append(pin,rename,del);item.append(title,actions);list.appendChild(item);
+ });
 }
+function selectChat(id){if(isGenerating)stopGeneration();activeChatId=id;renderAll();closeSidebar()}
+function welcomeHTML(){return `<div class="welcome"><div class="nova-orb"><span>N</span></div><h1>Welcome to <span class="gradient-text">Nova</span></h1><p class="welcome-sub">Your personal AI workspace. What shall we explore?</p><div class="quick-grid"><button class="quick-card" data-prompt="Help me understand a difficult school topic step by step."><div class="quick-icon">📚</div><strong>Study helper</strong><small>Learn topics with simple explanations and examples.</small></button><button class="quick-card" data-prompt="Give me five interesting facts about science."><div class="quick-icon">💡</div><strong>Quick tips</strong><small>Discover useful ideas and surprising facts.</small></button><button class="quick-card" data-prompt="Quiz me with five questions on general knowledge, one at a time."><div class="quick-icon">🧠</div><strong>Take a quiz</strong><small>Test what you know with interactive questions.</small></button></div></div>`}
 function renderMessages(){
-const chat=activeChat();if(!chat)return;
-messagesEl.innerHTML="";
-if(!chat.messages.length){
-const welcome=document.createElement("div");welcome.className="welcome";
-welcome.innerHTML=`<div class="nova-orb"><span>N</span></div>
-<h1>Welcome to <span class="gradient-text">Nova</span></h1>
-<p class="welcome-sub">Explore ideas. Learn new things. Think bigger.</p>
-<div class="quick-grid">
-<button class="quick-card" data-prompt="Help me study a topic step by step."><div class="quick-icon">📚</div><strong>Study</strong><small>Understand topics with simple explanations.</small></button>
-<button class="quick-card" data-prompt="Give me a useful tip and explain why it helps."><div class="quick-icon">💡</div><strong>Tips</strong><small>Discover useful ideas and clever tricks.</small></button>
-<button class="quick-card" data-prompt="Give me a fun 5-question quiz and ask one question at a time."><div class="quick-icon">🧠</div><strong>Quiz</strong><small>Test what you know with a quick quiz.</small></button>
-</div>`;
-messagesEl.appendChild(welcome);return;
+ const chat=activeChat();messagesEl.innerHTML="";
+ if(!chat||!chat.messages.length){messagesEl.innerHTML=welcomeHTML();return}
+ chat.messages.forEach(message=>{
+  const row=document.createElement("div");row.className="message "+message.role;
+  const avatar=document.createElement("div");avatar.className="avatar";avatar.textContent=message.role==="user"?"Y":"N";
+  const body=document.createElement("div");body.className="message-body";
+  const name=document.createElement("div");name.className="message-name";name.textContent=message.role==="user"?"YOU":"NOVA";
+  const content=document.createElement("div");content.className="message-text";content.textContent=message.content||"";
+  body.append(name,content);row.append(avatar,body);messagesEl.appendChild(row);
+ });
+ messagesEl.scrollTop=messagesEl.scrollHeight;
 }
-chat.messages.forEach(message=>{
-const row=document.createElement("div");row.className="message "+message.role;
-const avatar=document.createElement("div");avatar.className="avatar";avatar.textContent=message.role==="user"?"Y":"N";
-const body=document.createElement("div");body.className="message-body";body.textContent=message.content||"";
-row.append(avatar,body);messagesEl.appendChild(row);
-});
-messagesEl.scrollTop=messagesEl.scrollHeight;
+function closeSidebar(){$("sidebar").classList.remove("open");$("overlay").classList.remove("show")}
+function openSidebar(){$("sidebar").classList.add("open");$("overlay").classList.add("show")}
+function setBusy(busy){isGenerating=busy;sendButton.disabled=false;sendButton.textContent=busy?"■":"➤";sendButton.title=busy?"Stop generating":"Send message"}
+function stopGeneration(){if(controller){controller.abort();controller=null}setBusy(false);$("status").textContent="● Stopped"}
+function modeTokens(){const mode=$("modeSelect").value;return mode==="fast"?160:mode==="detailed"?480:280}
+function makeSystemPrompt(){return "You are Nova, a helpful, intelligent assistant. Be accurate, clear and concise. Use simple language unless the user asks for depth. For school help, explain step by step and do not skip reasoning. If you are unsure, say so. Never invent sources or claim to have browsed unless research context is supplied. Default to a short useful answer."}
+async function research(query){
+ // Prefer the user's local research service; fall back to Wikipedia's public API.
+ try{
+  const r=await fetch(SEARCH_API_URL+"?q="+encodeURIComponent(query),{signal:controller.signal});
+  if(r.ok){const d=await r.json();if(d.summary)return {title:d.title||query,summary:d.summary,source:d.source||"Wikipedia"}}
+ }catch(e){if(e.name==="AbortError")throw e}
+ const url="https://en.wikipedia.org/w/rest.php/v1/search/page?q="+encodeURIComponent(query)+"&limit=1";
+ const r=await fetch(url,{signal:controller.signal,headers:{Accept:"application/json"}});
+ if(!r.ok)throw new Error("Internet research unavailable. Check your connection and the research server.");
+ const data=await r.json();const page=data.pages&&data.pages[0];if(!page)throw new Error("No useful research result was found.");
+ const detail=await fetch("https://en.wikipedia.org/api/rest_v1/page/summary/"+encodeURIComponent(page.key),{signal:controller.signal});
+ if(!detail.ok)throw new Error("The research page could not be opened.");
+ const d=await detail.json();return {title:d.title||page.title,summary:d.extract||page.description||"No summary available.",source:d.content_urls?.desktop?.page||"Wikipedia"};
 }
-function setBusy(busy){
-isGenerating=busy;sendButton.disabled=busy;sendButton.textContent=busy?"…":"➤";
-$("status").textContent=busy?"● Nova is thinking":"● Local mode";
-}
-function systemPrompt(){
-const mode=$("modeSelect").value;
-const length=mode==="Fast"?"Answer in 1–3 short sentences.":mode==="Detailed"?"Give a clear, thorough explanation with useful steps.":"Answer clearly in a few concise paragraphs.";
-return "You are Nova, a helpful and accurate AI assistant. "+length+" Use simple language when explaining school topics. Do not invent facts. If unsure, say so. Keep answers focused.";
-}
-async function sendMessage(prefill){
-if(isGenerating)return;
-const value=(typeof prefill==="string"?prefill:promptEl.value).trim();if(!value)return;
-const chat=activeChat();if(!chat)return;
-chat.messages.push({role:"user",content:value});
-if(chat.messages.length===1)chat.title=value.slice(0,34)+(value.length>34?"…":"");
-chat.updated=Date.now();promptEl.value="";promptEl.style.height="42px";save();renderChatList();renderMessages();
-const answer={role:"assistant",content:""};chat.messages.push(answer);
-controller=new AbortController();setBusy(true);
-try{
-const history=chat.messages.slice(0,-1).slice(-6);
-let searchContext="",searchSource="";
-const searchMatch=value.match(/^search\s+(.+)/i);
-if(searchMatch){
-$("status").textContent="● Researching";
-const searchResponse=await fetch(SEARCH_API_URL+"?q="+encodeURIComponent(searchMatch[1]),{signal:controller.signal});
-if(!searchResponse.ok)throw new Error("Research failed. Check that the Nova research server is running.");
-const result=await searchResponse.json();
-if(result.error)throw new Error(result.error);
-searchContext="\n\nONLINE RESEARCH:\nTitle: "+(result.title||"Unknown")+"\nSummary: "+(result.summary||"No summary available")+"\nSource: "+(result.source||"");
-searchSource=result.source||"";
-}
-const messages=[{role:"system",content:systemPrompt()+searchContext},...history];
-const response=await fetch(API_URL,{
-method:"POST",headers:{"Content-Type":"application/json"},
-body:JSON.stringify({model:"local-model",messages,stream:true,temperature:0.7,max_tokens:$("modeSelect").value==="Fast"?180:420,chat_template_kwargs:{enable_thinking:false}}),
-signal:controller.signal
-});
-if(!response.ok)throw new Error("AI server error "+response.status+": "+(await response.text()).slice(0,200));
-if(!response.body)throw new Error("No response stream available.");
-const reader=response.body.getReader(),decoder=new TextDecoder();let buffer="",received=false;
-while(true){
-const {value:chunk,done}=await reader.read();if(done)break;
-buffer+=decoder.decode(chunk,{stream:true});
-const lines=buffer.split("\n");buffer=lines.pop()||"";
-for(const line of lines){
-if(!line.startsWith("data:"))continue;
-const data=line.slice(5).trim();if(data==="[DONE]")continue;
-try{
-const packet=JSON.parse(data),piece=packet.choices?.[0]?.delta?.content||"";
-if(piece){answer.content+=piece;received=true;renderMessages()}
-}catch(e){if(e instanceof SyntaxError)continue;throw e}
-}
-}
-if(!received)throw new Error("The server connected but returned no answer.");
-if(searchSource)answer.content+="\n\nSource: "+searchSource;
-save();renderMessages();
-}catch(error){
-console.error(error);
-answer.content=error.name==="AbortError"?"[Response stopped]":"Nova couldn't complete the request.\n\n"+error.message+"\n\nCheck that both local Termux servers are running.";
-save();renderMessages();
-}finally{controller=null;setBusy(false)}
-}
-function openSidebar(){$("sidebar").classList.add("open");$("overlay").classList.add("open")}
-function closeSidebar(){$("sidebar").classList.remove("open");$("overlay").classList.remove("open")}
-function showModal(title,text){$("modalTitle").textContent=title;$("modalText").textContent=text;$("modal").style.display="grid"}
-function closeModal(){$("modal").style.display="none"}
+async function sendMessage(text){
+ const value=String(text||promptEl.value).trim();if(!value||isGenerating)return;
+ let chat=activeChat();if(!chat){createChat(false);chat=activeChat()}
+ promptEl.value="";promptEl.style.height="42px";
+ chat.messages.push({role:"user",content:value});
+ if(chat.title==="New conversation")chat.title=value.length>38?value.slice(0,38)+"…":value;
+ chat.updated=Date.now();
+ const answer={role:"assistant",content:""};chat.messages.push(answer);save();renderAll();
+ const output=messagesEl.querySelector(".message.assistant:last-child .message-text");if(!output)return;
+ output.innerHTML='<span class="typing">Nova is responding <span class="dot"></span><span class="dot"></span><span class="dot"></span></span>';
+ setBusy(true);controller=new AbortController();$("status").textContent="● Connecting";
+ try{
+  let searchContext="",source="";
 
-sendButton.addEventListener("click",()=>sendMessage());
-promptEl.addEventListener("keydown",event=>{if(event.key==="Enter"&&!event.shiftKey){event.preventDefault();sendMessage()}});
-promptEl.addEventListener("input",()=>{promptEl.style.height="42px";promptEl.style.height=Math.min(promptEl.scrollHeight,130)+"px"});
-messagesEl.addEventListener("click",event=>{const card=event.target.closest("[data-prompt]");if(card)sendMessage(card.dataset.prompt)});
-$("newChat").addEventListener("click",createChat);
-$("menuButton").addEventListener("click",()=>{$("sidebar").classList.contains("open")?closeSidebar():openSidebar()});
-$("overlay").addEventListener("click",closeSidebar);
-$("searchChats").addEventListener("input",renderChatList);
-$("allChats").addEventListener("click",()=>{showPinnedOnly=false;renderChatList()});
-$("pinnedChats").addEventListener("click",()=>{showPinnedOnly=true;renderChatList()});
-$("settingsButton").addEventListener("click",()=>showModal("Nova settings","AI model: Qwen3 4B\nConnection: Local Termux server\nResponse mode: "+$("modeSelect").value+"\nConversations are stored in this browser."));
-$("aboutButton").addEventListener("click",()=>showModal("About Nova","Nova is your personal AI assistant. It uses your local AI server and a small Wikipedia research endpoint."));
-$("modalClose").addEventListener("click",closeModal);
-$("modal").addEventListener("click",e=>{if(e.target===$("modal"))closeModal()});
-load();
+  const match=userText.match(/^search\s+(.+)/i);
+
+  if(match){
+    $("status").textContent="● Researching";
+    const result=await research(match[1]);
+    searchContext="Title: "+result.title+
+      "\nSummary: "+result.summary+
+      "\nSource: "+result.source;
+    source=result.source;
+  }
+
+  const history=chat.messages.slice(0,-1).slice(-8);
+
+  const response=await fetch(API_URL,{
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    signal:controller.signal,
+    body:JSON.stringify({
+      messages:[
+        {role:"system",content:makeSystemPrompt()},
+        ...history.map(m=>({
+          role:m.role,
+          content:m.content
+        })),
+        ...(searchContext?[{
+          role:"system",
+          content:"Use this research as supporting context. Do not invent facts.\n"+searchContext
+        }]:[])
+      ],
+      temperature:.35,
+      max_tokens:modeTokens(),
+      stream:true,
+      chat_template_kwargs:{enable_thinking:false}
+    })
+  });
+
+  if(!response.ok){
+    throw new Error("AI server error: HTTP "+response.status);
+  }
+
+  if(!response.body){
+    throw new Error("Streaming is unavailable.");
+  }
+
+  const reader=response.body.getReader();
+  const decoder=new TextDecoder();
+  let buffer="",received=false;
+
+  output.textContent="";
+
+  while(true){
+    const part=await reader.read();
+    if(part.done)break;
+
+    buffer+=decoder.decode(part.value,{stream:true});
+    const lines=buffer.split("\n");
+    buffer=lines.pop()||"";
+
+    for(const line of lines){
+      const s=line.trim();
+
+      if(!s.startsWith("data:"))continue;
+
+      const raw=s.slice(5).trim();
+      if(raw==="[DONE]")continue;
+
+      try{
+        const packet=JSON.parse(raw);
+        const piece=packet.choices?.[0]?.delta?.content;
+
+        if(typeof piece==="string"&&piece){
+          answer.content+=piece;
+          output.textContent=answer.content;
+          received=true;
+          messagesEl.scrollTop=messagesEl.scrollHeight;
+        }
+      }catch(e){}
+    }
+  }
+
+  if(!received){
+    throw new Error("The server returned no answer.");
+  }
+
+  if(source){
+    answer.content+="\n\nSource: "+source;
+  }
+
+  chat.updated=Date.now();
+  save();
+  renderMessages();
+  $("status").textContent="● Ready";
+
+}catch(error){
+
+  if(error.name==="AbortError"){
+    answer.content+="\n\n[Stopped]";
+  }else{
+    answer.content="Sorry — "+error.message+
+      "\n\nCheck that your local AI server is running.";
+  }
+
+  save();
+  renderMessages();
+
+  $("status").textContent=
+    error.name==="AbortError"?"● Stopped":"● Connection issue";
+
+}finally{
+  controller=null;
+  setBusy(false);
+}
+}
+
 </script>
 </body>
 </html>
+  
