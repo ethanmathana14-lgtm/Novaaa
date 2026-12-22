@@ -581,7 +581,7 @@ try{
 const history=chat.messages.slice(0,-1).slice(-6);
 
 let searchContext="";
-
+let searchSource="";
 const searchMatch=value.match(/^search\s+(.+)/i);
 
 if(searchMatch){
@@ -602,6 +602,7 @@ if(searchMatch){
     "Summary: "+result.summary+"\n"+
     "Source: "+result.source;
 }
+searchSource=result.source||"";
 
 const response=await fetch(API_URL,{
 method:"POST",
@@ -669,6 +670,10 @@ console.warn("Skipped incomplete stream packet.");
 
 if(!received){
 throw new Error("The server connected but returned no answer.");
+}
+
+if(searchSource){
+answer.content+="\n\nSource: "+searchSource;
 }
 
 save();
