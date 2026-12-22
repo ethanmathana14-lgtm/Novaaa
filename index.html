@@ -528,8 +528,9 @@ if(mode==="detailed")return 600;
 return 384;
 }
 
+
 function makeSystemPrompt(){
-return "STRICT RESPONSE LENGTH RULES:
+return `STRICT RESPONSE LENGTH RULES:
 - Keep answers short and direct by default.
 - Maximum 3 sentences for simple questions.
 - Maximum 5 bullet points when listing things.
@@ -537,7 +538,9 @@ return "STRICT RESPONSE LENGTH RULES:
 - Never repeat information.
 - Do not add unnecessary introductions or conclusions.
 - Only give detailed explanations when explicitly asked.
-- Answer the user's exact question and then stop."
+- Answer the user's exact question and then stop.`;
+}
+  
 
 async function sendMessage(text){
 const value=(text||promptEl.value).trim();
