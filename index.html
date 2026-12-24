@@ -767,6 +767,7 @@ function renderFavourites(){
 
 function toggleFavourite(id){
   const recipe=findRecipe(id);
+ alert(recipe ? 'RECIPE FOUND' : 'RECIPE NOT FOUND');
   if(!recipe) return;
 
   const index=appData.favourites.findIndex(item=>item.id===recipe.id);
