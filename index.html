@@ -659,7 +659,7 @@ function makeRecipeCard(recipe){
   return `
     <article class="recipe-card"
       data-recipe-id="${id}"
-      onclick="openRecipe('${id}')">
+      onclick="alert('CARD CLICK WORKS');openRecipe('${id}')"
 
       <div class="recipe-tag">${escapeHTML(recipe.tags?.[0]||'Recipe')}</div>
       <h3>${escapeHTML(recipe.title)}</h3>
