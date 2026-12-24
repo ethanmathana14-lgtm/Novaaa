@@ -850,7 +850,7 @@ function applyTheme(theme){
     localStorage.setItem(THEME_KEY,theme);
   }catch(error){}
 
-  document.querySelectorAll('.theme-choice').forEach(button=>{
+  document.querySelectorAll('[data-theme]').forEach(button=>{
     button.classList.toggle('active',button.dataset.theme===theme);
   });
 }
@@ -1298,7 +1298,12 @@ function initialiseApp(){
   loadPreferences();
 
   // Navigation
-  document.querySelectorAll('[data-page]').forEach(button=>{
+  document.querySelectorAll('[data-go]').forEach(button=>{
+  button.addEventListener('click',()=>{
+    showPage(button.dataset.go);
+  });
+});
+ document.querySelectorAll('[data-page]').forEach(button=>{
     button.addEventListener('click',()=>{
       showPage(button.dataset.page);
     });
