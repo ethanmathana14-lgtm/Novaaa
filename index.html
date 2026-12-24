@@ -785,8 +785,13 @@ function toggleFavourite(id){
 }
 
 function openRecipe(id){
-  const recipe=findRecipe(id);
-  if(!recipe) return;
+ alert('OPEN RECIPE STARTED');
+
+const recipe=findRecipe(id);
+
+alert(recipe ? 'RECIPE FOUND' : 'RECIPE NOT FOUND');
+
+if(!recipe) return;
 
   const total=Number(recipe.prepMinutes||0)+Number(recipe.cookMinutes||0);
 
