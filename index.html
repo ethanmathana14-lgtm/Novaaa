@@ -455,6 +455,13 @@ textarea.field{min-height:90px;resize:vertical}
     padding-bottom:95px;
   }
 }
+}
+
+#recipeModal.show {
+  display: block !important;
+}
+</style>
+<script>
 </style>
 
 <script>
@@ -1144,7 +1151,13 @@ async function callAI(messages,maxTokens=900,signal=null){
 
   return await response.json();
 }
-
+function setStatus(message){
+  const status=$('generationStatus');
+  if(status){
+    status.textContent=message;
+    status.style.display='block';
+  }
+}
 async function generateRecipes(){
   if(isGenerating) return;
 
@@ -1284,16 +1297,18 @@ function initialiseApp(){
   renderRecipes();
   loadPreferences();
 
+  // Navigation
   document.querySelectorAll('[data-page]').forEach(button=>{
     button.addEventListener('click',()=>{
       showPage(button.dataset.page);
     });
   });
 
+  // Kitchen
   $('ingredientForm')?.addEventListener('submit',addIngredient);
-
   $('clearKitchen')?.addEventListener('click',clearKitchen);
 
+  // Recipe modes
   $('modeKitchen')?.addEventListener('click',()=>{
     setRecipeMode('kitchen');
   });
@@ -1302,12 +1317,12 @@ function initialiseApp(){
     setRecipeMode('any');
   });
 
+  // AI
   $('generateBtn')?.addEventListener('click',generateRecipes);
-
   $('testAI')?.addEventListener('click',testAI);
-
   $('savePreferences')?.addEventListener('click',savePreferences);
 
+  // Recipe modal
   $('closeRecipe')?.addEventListener('click',closeRecipe);
 
   $('recipeModal')?.addEventListener('click',event=>{
@@ -1316,18 +1331,21 @@ function initialiseApp(){
     }
   });
 
-  document.querySelectorAll('.theme-choice').forEach(button=>{
+  // Themes
+  document.querySelectorAll('[data-theme]').forEach(button=>{
     button.addEventListener('click',()=>{
       applyTheme(button.dataset.theme);
     });
   });
 
+  // Keyboard
   document.addEventListener('keydown',event=>{
     if(event.key==='Escape'){
       closeRecipe();
     }
   });
 
+  // API URL
   if($('apiUrl')){
     try{
       $('apiUrl').value=
