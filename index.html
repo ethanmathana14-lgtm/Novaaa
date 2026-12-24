@@ -13,6 +13,26 @@
  --highlight:#efa95d;--line:#e0e9df;--shadow:0 14px 40px rgba(28,66,39,.09);
  --radius:22px;
 }
+:root[data-theme="aether"]{
+ --bg:#111216;--surface:#1c1e25;--surface2:#272a33;--ink:#f5f2e9;
+ --muted:#a6a4a0;--accent:#d6b56d;--accent2:#b9954e;--soft:#383328;
+ --highlight:#438dff;--line:#353740;
+}
+:root[data-theme="ocean"]{
+ --bg:#edf6fa;--surface:#ffffff;--surface2:#dceef5;--ink:#153345;
+ --muted:#6c8795;--accent:#167c9b;--accent2:#105d78;--soft:#d3edf4;
+ --highlight:#56b6ca;--line:#d4e6ed;
+}
+:root[data-theme="sunset"]{
+ --bg:#fff4ed;--surface:#ffffff;--surface2:#ffeadf;--ink:#43291f;
+ --muted:#987568;--accent:#d96c43;--accent2:#a8492d;--soft:#ffe0d0;
+ --highlight:#f5b44f;--line:#f0d9ce;
+}
+:root[data-theme="lavender"]{
+ --bg:#f5f1fb;--surface:#ffffff;--surface2:#eee6fa;--ink:#302444;
+ --muted:#817493;--accent:#8060b5;--accent2:#624391;--soft:#e8def8;
+ --highlight:#d3a6ed;--line:#e5dcef;
+}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;transition:background .2s,color .2s}
 button,input,textarea,select{font:inherit}
@@ -66,16 +86,11 @@ button:disabled{opacity:.55;cursor:not-allowed}
 .quick-card strong{display:block;font-size:14px}
 .quick-card small{display:block;color:var(--muted);font-size:11px}
 .recipe-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}
-.recipe-card{background:var(--surface);border:1px solid var(--line);border-radius:18px;overflow:hidden;transition:.18s;min-width:0}
-.recipe-art{height:145px;display:grid;place-items:center;font-size:65px;background:var(--surface2);position:relative}
-.recipe-art.alt1{background:#f7eadc}.recipe-art.alt2{background:#e8edf7}.recipe-art.alt3{background:#f4e9e9}
-.recipe-body{padding:14px}
-.recipe-body h3{font-size:15px;margin:8px 0 5px}
-.recipe-meta{display:flex;gap:12px;flex-wrap:wrap;color:var(--muted);font-size:11px}
+.recipe-card{background:var(--surface);border:1px solid var(--line);border-radius:18px;overflow:hidden;transition:transform .15s ease,box-shadow .18s;min-width:0;cursor:pointer;padding:16px}
+.recipe-card:active{transform:scale(.99)}
+.recipe-meta{display:flex;flex-wrap:wrap;gap:10px;color:var(--muted);font-size:12px;margin-top:10px}
+.recipe-tag{display:inline-block;background:var(--soft);color:var(--accent2);padding:5px 10px;border-radius:20px;font-size:11px;font-weight:700}
 .pill{display:inline-flex;align-items:center;border-radius:30px;padding:4px 9px;background:var(--surface2);color:var(--accent);font-size:10px;font-weight:800}
-.card-actions{display:flex;gap:8px;margin-top:12px}
-.card-actions button{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;padding:7px 10px;font-size:11px;font-weight:800}
-.card-actions button.primary{background:var(--accent);color:white;border-color:var(--accent)}
 .panel,.discover-box{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:21px}
 .two-col{display:grid;grid-template-columns:1.15fr .85fr;gap:16px}
 .field{width:100%;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:11px 12px;min-width:0}
@@ -83,22 +98,35 @@ textarea.field{min-height:90px;resize:vertical}
 .field-row{display:flex;gap:9px}
 .field-label{display:block;font-size:12px;font-weight:800;margin:13px 0 6px}
 .ingredient-list{display:flex;flex-wrap:wrap;gap:8px}
-.ingredient{display:flex;align-items:center;gap:8px;background:var(--surface2);border-radius:30px;padding:7px 10px;font-size:12px}
-.ingredient small{color:var(--muted)}
-.ingredient button{border:0;background:transparent;color:var(--muted);font-size:17px;padding:0}
+.ingredient-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);width:100%}
+.ingredient-row button,.small-action{border:0;background:var(--soft);color:var(--accent);border-radius:10px;padding:8px 11px;cursor:pointer}
+.measure-list{list-style:none;padding:0}
+.measure-list li{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid var(--line)}
+.measure-list li span:last-child{color:var(--accent);font-weight:700;text-align:right}
+.step-list{padding-left:22px}
+.step-list li{padding:7px 0;line-height:1.6}
 .empty{text-align:center;padding:32px 15px;color:var(--muted)}
 .empty .big{font-size:40px;margin-bottom:8px}
 .notice{padding:12px;border-radius:12px;background:var(--surface2);color:var(--muted);font-size:12px;margin-top:14px}
 .footer-note{color:var(--muted);font-size:11px;text-align:center;margin:35px 0 0}
+.theme-choice.active{outline:2px solid var(--accent);outline-offset:3px}
+.mobile-nav{display:none;position:fixed;bottom:0;left:0;right:0;z-index:20;background:var(--surface);border-top:1px solid var(--line);padding:9px 5px calc(9px + env(safe-area-inset-bottom));justify-content:space-around}
+.mobile-nav button{border:0;background:transparent;color:var(--muted);font-size:11px;display:flex;flex-direction:column;align-items:center;gap:4px;padding:5px 8px}
+.mobile-nav button.active{color:var(--accent);font-weight:700}
+.mobile-nav span{font-size:19px}
+#recipeModal.show{display:block !important}
 @media(max-width:950px){
  .sidebar{width:205px}.main{margin-left:205px}.content{padding:25px 22px 70px}.topbar{padding:0 22px}.recipe-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
+@media(max-width:760px){
+ .mobile-nav{display:flex}
+ .content{padding-bottom:95px}
+}
 @media(max-width:650px){
- .sidebar{display:none}.main{margin-left:0}.topbar{height:65px;padding:0 15px}.content{padding:18px 14px 90px}
+ .sidebar{display:none}.main{margin-left:0}.topbar{height:65px;padding:0 15px}.content{padding:18px 14px 95px}
  .hero{padding:25px 21px;min-height:245px}.hero:after{right:-12px;font-size:105px}.hero h1{font-size:32px}
  .quick-grid{grid-template-columns:1fr}.recipe-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
- .recipe-art{height:105px;font-size:47px}.recipe-body{padding:10px}.recipe-body h3{font-size:13px}
- .recipe-meta{font-size:10px;gap:7px}.two-col{grid-template-columns:1fr}.section-head{margin-top:23px}
+ .two-col{grid-template-columns:1fr}.section-head{margin-top:23px}
 }
 </style>
 </head>
@@ -217,11 +245,11 @@ textarea.field{min-height:90px;resize:vertical}
   <h3 style="margin-top:0">Choose your theme</h3>
   <p class="hint">Your choice is saved on this device.</p>
   <div class="quick-grid" id="themeChoices" style="margin-top:15px">
-   <button class="quick-card" data-theme="mint"><span class="quick-emoji">🌿</span><span><strong>Fresh Mint</strong><small>Original Nibblora</small></span></button>
-   <button class="quick-card" data-theme="aether"><span class="quick-emoji">🌌</span><span><strong>Aether</strong><small>Dark, gold and blue</small></span></button>
-   <button class="quick-card" data-theme="ocean"><span class="quick-emoji">🌊</span><span><strong>Ocean</strong><small>Cool blue tones</small></span></button>
-   <button class="quick-card" data-theme="sunset"><span class="quick-emoji">🌅</span><span><strong>Sunset</strong><small>Warm peach tones</small></span></button>
-   <button class="quick-card" data-theme="lavender"><span class="quick-emoji">🪻</span><span><strong>Lavender</strong><small>Soft purple tones</small></span></button>
+   <button class="quick-card theme-choice" data-theme="mint" type="button"><span class="quick-emoji">🌿</span><span><strong>Fresh Mint</strong><small>Original Nibblora</small></span></button>
+   <button class="quick-card theme-choice" data-theme="aether" type="button"><span class="quick-emoji">🌌</span><span><strong>Aether</strong><small>Dark, gold and blue</small></span></button>
+   <button class="quick-card theme-choice" data-theme="ocean" type="button"><span class="quick-emoji">🌊</span><span><strong>Ocean</strong><small>Cool blue tones</small></span></button>
+   <button class="quick-card theme-choice" data-theme="sunset" type="button"><span class="quick-emoji">🌅</span><span><strong>Sunset</strong><small>Warm peach tones</small></span></button>
+   <button class="quick-card theme-choice" data-theme="lavender" type="button"><span class="quick-emoji">🪻</span><span><strong>Lavender</strong><small>Soft purple tones</small></span></button>
   </div>
  </div>
  <div class="panel" style="margin-top:16px">
@@ -246,7 +274,7 @@ textarea.field{min-height:90px;resize:vertical}
  </div>
 </section>
 
-<div id="recipeModal" style="display:none;position:fixed;inset:0;z-index:30;background:rgba(10,20,14,.65);padding:14px;overflow:auto">
+<div id="recipeModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" style="display:none;position:fixed;inset:0;z-index:30;background:rgba(10,20,14,.65);padding:14px;overflow:auto">
  <div class="panel" style="max-width:760px;margin:25px auto;padding:0;overflow:hidden">
   <div style="padding:20px 22px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:10px">
    <div><div class="eyebrow">YOUR COOKING GUIDE</div><div style="font-weight:850;font-size:19px" id="modalTitle">Recipe</div></div>
@@ -257,211 +285,15 @@ textarea.field{min-height:90px;resize:vertical}
 </div>
 
 <div class="mobile-nav" id="mobileNav">
- <button class="active" data-page="home"><span>⌂</span>Home</button>
- <button data-page="kitchen"><span>▦</span>Kitchen</button>
- <button data-page="discover"><span>✧</span>Discover</button>
- <button data-page="favourites"><span>♡</span>Saved</button>
- <button data-page="settings"><span>⚙</span>Settings</button>
+ <button class="active" data-page="home" type="button"><span>⌂</span>Home</button>
+ <button data-page="kitchen" type="button"><span>▦</span>Kitchen</button>
+ <button data-page="discover" type="button"><span>✧</span>Discover</button>
+ <button data-page="favourites" type="button"><span>♡</span>Saved</button>
+ <button data-page="settings" type="button"><span>⚙</span>Settings</button>
 </div>
 </div>
-<style>
-/* THEME SYSTEM */
-:root {
-  --bg:#f4f8f2;
-  --surface:#ffffff;
-  --surface2:#eaf2e8;
-  --ink:#1b3024;
-  --muted:#718176;
-  --accent:#34764e;
-  --accent2:#245b3b;
-  --soft:#dcebdc;
-  --highlight:#efa95d;
-  --line:#e0e9df;
-}
-
-:root[data-theme="aether"] {
-  --bg:#111216;
-  --surface:#1c1e25;
-  --surface2:#272a33;
-  --ink:#f5f2e9;
-  --muted:#a6a4a0;
-  --accent:#d6b56d;
-  --accent2:#b9954e;
-  --soft:#383328;
-  --highlight:#438dff;
-  --line:#353740;
-}
-
-:root[data-theme="ocean"] {
-  --bg:#edf6fa;
-  --surface:#ffffff;
-  --surface2:#dceef5;
-  --ink:#153345;
-  --muted:#6c8795;
-  --accent:#167c9b;
-  --accent2:#105d78;
-  --soft:#d3edf4;
-  --highlight:#56b6ca;
-  --line:#d4e6ed;
-}
-
-:root[data-theme="sunset"] {
-  --bg:#fff4ed;
-  --surface:#ffffff;
-  --surface2:#ffeadf;
-  --ink:#43291f;
-  --muted:#987568;
-  --accent:#d96c43;
-  --accent2:#a8492d;
-  --soft:#ffe0d0;
-  --highlight:#f5b44f;
-  --line:#f0d9ce;
-}
-
-:root[data-theme="lavender"] {
-  --bg:#f5f1fb;
-  --surface:#ffffff;
-  --surface2:#eee6fa;
-  --ink:#302444;
-  --muted:#817493;
-  --accent:#8060b5;
-  --accent2:#624391;
-  --soft:#e8def8;
-  --highlight:#d3a6ed;
-  --line:#e5dcef;
-}
-
-/* RECIPE DISPLAY */
-.recipe-card {
-  cursor:pointer;
-  transition:transform .15s ease;
-}
-
-.recipe-card:active {
-  transform:scale(.99);
-}
-
-.recipe-meta {
-  display:flex;
-  flex-wrap:wrap;
-  gap:10px;
-  color:var(--muted);
-  font-size:12px;
-  margin-top:10px;
-}
-
-.recipe-tag {
-  display:inline-block;
-  background:var(--soft);
-  color:var(--accent2);
-  padding:5px 10px;
-  border-radius:20px;
-  font-size:11px;
-  font-weight:700;
-}
-
-.measure-list {
-  list-style:none;
-  padding:0;
-}
-
-.measure-list li {
-  display:flex;
-  justify-content:space-between;
-  gap:12px;
-  padding:11px 0;
-  border-bottom:1px solid var(--line);
-}
-
-.measure-list li span:last-child {
-  color:var(--accent);
-  font-weight:700;
-  text-align:right;
-}
-
-.step-list {
-  padding-left:22px;
-}
-
-.step-list li {
-  padding:7px 0;
-  line-height:1.6;
-}
-
-.ingredient-row {
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  gap:12px;
-  padding:12px 0;
-  border-bottom:1px solid var(--line);
-}
-
-.ingredient-row button,
-.small-action {
-  border:0;
-  background:var(--soft);
-  color:var(--accent);
-  border-radius:10px;
-  padding:8px 11px;
-  cursor:pointer;
-}
-
-.mobile-nav {
-  display:none;
-  position:fixed;
-  bottom:0;
-  left:0;
-  right:0;
-  z-index:20;
-  background:var(--surface);
-  border-top:1px solid var(--line);
-  padding:9px 5px calc(9px + env(safe-area-inset-bottom));
-  justify-content:space-around;
-}
-
-.mobile-nav button {
-  border:0;
-  background:transparent;
-  color:var(--muted);
-  font-size:11px;
-  display:flex;
-  flex-direction:column;
-  align-items:center;
-  gap:4px;
-  padding:5px 8px;
-}
-
-.mobile-nav button.active {
-  color:var(--accent);
-  font-weight:700;
-}
-
-.mobile-nav span {
-  font-size:19px;
-}
-
-.theme-choice.active {
-  outline:2px solid var(--accent);
-  outline-offset:3px;
-}
-
-@media(max-width:760px) {
-  .mobile-nav {
-    display:flex;
-  }
-
-  .content {
-    padding-bottom:95px;
-  }
-}
-}
-
-#recipeModal.show {
-  display: block !important;
-}
-</style>
-</style>
+</main>
+</div>
 <script>
 'use strict';
 
@@ -469,42 +301,45 @@ const $ = id => document.getElementById(id);
 
 const STORAGE_KEY = 'nibblora-v2';
 const THEME_KEY = 'nibblora-theme';
+const DEFAULT_API_URL = 'http://127.0.0.1:8080/v1/chat/completions';
 
 let appData = {
-  ingredients:[],
-  favourites:[],
-  preferences:{
-    food:'Everything',
-    equipment:'Stovetop and microwave'
+  ingredients: [],
+  favourites: [],
+  preferences: {
+    food: 'No preference',
+    equipment: 'Stovetop and microwave'
   }
 };
 
-let currentPage='home';
-let currentMode='kitchen';
-let isGenerating=false;
-let currentRecipes=[];
+let currentPage = 'home';
+let currentMode = 'kitchen';
+let isGenerating = false;
+let currentRecipes = [];
+let activeModalRecipeId = null;
+let generationController = null;
 
-const starterRecipes=[
+const starterRecipes = [
 {
-  id:'starter-1',
-  title:'Creamy Garlic Pasta',
-  description:'Creamy pasta with garlic and a rich, smooth sauce.',
-  prepMinutes:5,
-  cookMinutes:15,
-  servings:2,
-  difficulty:'Easy',
-  tags:['Pasta','Quick','Vegetarian'],
-  ingredients:[
-    {name:'Pasta',quantity:'200',unit:'g'},
-    {name:'Butter',quantity:'1',unit:'tbsp'},
-    {name:'Garlic',quantity:'3',unit:'cloves'},
-    {name:'Milk',quantity:'¾',unit:'cup'},
-    {name:'Fresh cream',quantity:'¼',unit:'cup'},
-    {name:'Grated cheese',quantity:'½',unit:'cup'},
-    {name:'Salt',quantity:'½',unit:'tsp'},
-    {name:'Black pepper',quantity:'¼',unit:'tsp'}
+  id: 'starter-1',
+  title: 'Creamy Garlic Pasta',
+  description: 'Creamy pasta with garlic and a rich, smooth sauce.',
+  prepMinutes: 5,
+  cookMinutes: 15,
+  servings: 2,
+  difficulty: 'Easy',
+  tags: ['Pasta', 'Quick', 'Vegetarian'],
+  ingredients: [
+    {name: 'Pasta', quantity: '200', unit: 'g'},
+    {name: 'Butter', quantity: '1', unit: 'tbsp'},
+    {name: 'Garlic', quantity: '3', unit: 'cloves'},
+    {name: 'Milk', quantity: '¾', unit: 'cup'},
+    {name: 'Fresh cream', quantity: '¼', unit: 'cup'},
+    {name: 'Grated cheese', quantity: '½', unit: 'cup'},
+    {name: 'Salt', quantity: '½', unit: 'tsp'},
+    {name: 'Black pepper', quantity: '¼', unit: 'tsp'}
   ],
-  steps:[
+  steps: [
     'Boil pasta in salted water according to the packet instructions. Save a little pasta water before draining.',
     'Melt butter in a pan over medium-low heat.',
     'Add minced garlic and cook for about 30 seconds.',
@@ -515,25 +350,25 @@ const starterRecipes=[
   ]
 },
 {
-  id:'starter-2',
-  title:'Korean-Style Spicy Noodles',
-  description:'Sweet, savoury and spicy noodles inspired by Korean street food.',
-  prepMinutes:5,
-  cookMinutes:10,
-  servings:1,
-  difficulty:'Easy',
-  tags:['Korean-inspired','Spicy','Quick'],
-  ingredients:[
-    {name:'Instant noodles',quantity:'1',unit:'packet'},
-    {name:'Soy sauce',quantity:'1',unit:'tbsp'},
-    {name:'Tomato ketchup',quantity:'1',unit:'tbsp'},
-    {name:'Honey or sugar',quantity:'1',unit:'tsp'},
-    {name:'Chilli sauce',quantity:'1',unit:'tsp'},
-    {name:'Garlic',quantity:'1',unit:'clove'},
-    {name:'Water',quantity:'2',unit:'tbsp'},
-    {name:'Spring onion',quantity:'1',unit:'tbsp, chopped'}
+  id: 'starter-2',
+  title: 'Korean-Style Spicy Noodles',
+  description: 'Sweet, savoury and spicy noodles inspired by Korean street food.',
+  prepMinutes: 5,
+  cookMinutes: 10,
+  servings: 1,
+  difficulty: 'Easy',
+  tags: ['Korean-inspired', 'Spicy', 'Quick'],
+  ingredients: [
+    {name: 'Instant noodles', quantity: '1', unit: 'packet'},
+    {name: 'Soy sauce', quantity: '1', unit: 'tbsp'},
+    {name: 'Tomato ketchup', quantity: '1', unit: 'tbsp'},
+    {name: 'Honey or sugar', quantity: '1', unit: 'tsp'},
+    {name: 'Chilli sauce', quantity: '1', unit: 'tsp'},
+    {name: 'Garlic', quantity: '1', unit: 'clove'},
+    {name: 'Water', quantity: '2', unit: 'tbsp'},
+    {name: 'Spring onion', quantity: '1', unit: 'tbsp, chopped'}
   ],
-  steps:[
+  steps: [
     'Cook noodles according to packet instructions, then drain.',
     'Mix soy sauce, ketchup, honey, chilli sauce and water in a bowl.',
     'Heat a pan and briefly cook the garlic.',
@@ -544,25 +379,25 @@ const starterRecipes=[
   ]
 },
 {
-  id:'starter-3',
-  title:'Fluffy Pancakes',
-  description:'Soft, fluffy pancakes made with everyday ingredients.',
-  prepMinutes:5,
-  cookMinutes:15,
-  servings:2,
-  difficulty:'Easy',
-  tags:['Breakfast','Sweet'],
-  ingredients:[
-    {name:'All-purpose flour',quantity:'1',unit:'cup'},
-    {name:'Milk',quantity:'¾',unit:'cup'},
-    {name:'Sugar',quantity:'2',unit:'tbsp'},
-    {name:'Baking powder',quantity:'1½',unit:'tsp'},
-    {name:'Egg',quantity:'1',unit:'large'},
-    {name:'Melted butter',quantity:'2',unit:'tbsp'},
-    {name:'Vanilla extract',quantity:'½',unit:'tsp'},
-    {name:'Salt',quantity:'1',unit:'pinch'}
+  id: 'starter-3',
+  title: 'Fluffy Pancakes',
+  description: 'Soft, fluffy pancakes made with everyday ingredients.',
+  prepMinutes: 5,
+  cookMinutes: 15,
+  servings: 2,
+  difficulty: 'Easy',
+  tags: ['Breakfast', 'Sweet'],
+  ingredients: [
+    {name: 'All-purpose flour', quantity: '1', unit: 'cup'},
+    {name: 'Milk', quantity: '¾', unit: 'cup'},
+    {name: 'Sugar', quantity: '2', unit: 'tbsp'},
+    {name: 'Baking powder', quantity: '1½', unit: 'tsp'},
+    {name: 'Egg', quantity: '1', unit: 'large'},
+    {name: 'Melted butter', quantity: '2', unit: 'tbsp'},
+    {name: 'Vanilla extract', quantity: '½', unit: 'tsp'},
+    {name: 'Salt', quantity: '1', unit: 'pinch'}
   ],
-  steps:[
+  steps: [
     'Mix flour, sugar, baking powder and salt in a bowl.',
     'Whisk milk, egg, melted butter and vanilla in another bowl.',
     'Pour the wet mixture into the dry ingredients. Stir gently until combined.',
@@ -574,24 +409,24 @@ const starterRecipes=[
   ]
 },
 {
-  id:'starter-4',
-  title:'Chocolate Mug Cake',
-  description:'A soft chocolate cake made in a microwave-safe mug.',
-  prepMinutes:3,
-  cookMinutes:2,
-  servings:1,
-  difficulty:'Easy',
-  tags:['Chocolate','Dessert','Microwave'],
-  ingredients:[
-    {name:'All-purpose flour',quantity:'4',unit:'tbsp'},
-    {name:'Cocoa powder',quantity:'2',unit:'tbsp'},
-    {name:'Sugar',quantity:'2',unit:'tbsp'},
-    {name:'Milk',quantity:'3',unit:'tbsp'},
-    {name:'Oil',quantity:'1',unit:'tbsp'},
-    {name:'Baking powder',quantity:'¼',unit:'tsp'},
-    {name:'Vanilla extract',quantity:'¼',unit:'tsp'}
+  id: 'starter-4',
+  title: 'Chocolate Mug Cake',
+  description: 'A soft chocolate cake made in a microwave-safe mug.',
+  prepMinutes: 3,
+  cookMinutes: 2,
+  servings: 1,
+  difficulty: 'Easy',
+  tags: ['Chocolate', 'Dessert', 'Microwave'],
+  ingredients: [
+    {name: 'All-purpose flour', quantity: '4', unit: 'tbsp'},
+    {name: 'Cocoa powder', quantity: '2', unit: 'tbsp'},
+    {name: 'Sugar', quantity: '2', unit: 'tbsp'},
+    {name: 'Milk', quantity: '3', unit: 'tbsp'},
+    {name: 'Oil', quantity: '1', unit: 'tbsp'},
+    {name: 'Baking powder', quantity: '¼', unit: 'tsp'},
+    {name: 'Vanilla extract', quantity: '¼', unit: 'tsp'}
   ],
-  steps:[
+  steps: [
     'Use a large microwave-safe mug.',
     'Mix flour, cocoa powder, sugar and baking powder in the mug.',
     'Add milk, oil and vanilla extract.',
@@ -604,40 +439,39 @@ const starterRecipes=[
 
 function saveData(){
   try{
-    localStorage.setItem(STORAGE_KEY,JSON.stringify(appData));
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
   }catch(error){
-    console.warn('Could not save data:',error);
+    console.warn('Could not save data:', error);
   }
 }
 
 function loadData(){
   try{
-    const saved=JSON.parse(localStorage.getItem(STORAGE_KEY)||'null');
-
-    if(saved && typeof saved==='object'){
-      appData={
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+    if(saved && typeof saved === 'object'){
+      appData = {
         ...appData,
         ...saved,
-        ingredients:Array.isArray(saved.ingredients)?saved.ingredients:[],
-        favourites:Array.isArray(saved.favourites)?saved.favourites:[],
-        preferences:{
+        ingredients: Array.isArray(saved.ingredients) ? saved.ingredients : [],
+        favourites: Array.isArray(saved.favourites) ? saved.favourites : [],
+        preferences: {
           ...appData.preferences,
-          ...(saved.preferences||{})
+          ...(saved.preferences || {})
         }
       };
     }
   }catch(error){
-    console.warn('Could not load saved data:',error);
+    console.warn('Could not load saved data:', error);
   }
 }
 
 function escapeHTML(value){
-  return String(value??'').replace(/[&<>"']/g,char=>({
-    '&':'&amp;',
-    '<':'&lt;',
-    '>':'&gt;',
-    '"':'&quot;',
-    "'":'&#39;'
+  return String(value ?? '').replace(/[&<>"']/g, char => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;'
   })[char]);
 }
 
@@ -646,134 +480,122 @@ function findRecipe(id){
     ...starterRecipes,
     ...currentRecipes,
     ...appData.favourites
-  ].find(recipe=>String(recipe.id)===String(id));
+  ].find(recipe => String(recipe.id) === String(id));
 }
 
-
-
 function makeRecipeCard(recipe){
-  const total=Number(recipe.prepMinutes||0)+Number(recipe.cookMinutes||0);
-  const saved=appData.favourites.some(item=>item.id===recipe.id);
-  const id=escapeHTML(recipe.id);
+  const total = Number(recipe.prepMinutes || 0) + Number(recipe.cookMinutes || 0);
+  const saved = appData.favourites.some(item => item.id === recipe.id);
 
   return `
-    <article class="recipe-card"
-      data-recipe-id="${id}"
-      onclick="alert('CARD CLICK WORKS');openRecipe('${id}')"
-
-      <div class="recipe-tag">${escapeHTML(recipe.tags?.[0]||'Recipe')}</div>
+    <article class="recipe-card" data-recipe-id="${escapeHTML(recipe.id)}">
+      <div class="recipe-tag">${escapeHTML(recipe.tags?.[0] || 'Recipe')}</div>
       <h3>${escapeHTML(recipe.title)}</h3>
-      <p>${escapeHTML(recipe.description||'A delicious recipe to try.')}</p>
-
+      <p>${escapeHTML(recipe.description || 'A delicious recipe to try.')}</p>
       <div class="recipe-meta">
         <span>⏱ ${total} min</span>
-        <span>👥 ${Number(recipe.servings||1)} servings</span>
-        <span>${escapeHTML(recipe.difficulty||'Easy')}</span>
+        <span>👥 ${Number(recipe.servings || 1)} servings</span>
+        <span>${escapeHTML(recipe.difficulty || 'Easy')}</span>
       </div>
-
-      <button type="button"
-        class="btn small-action"
-        data-favourite-id="${id}"
-        onclick="event.stopPropagation();toggleFavourite('${id}')">
-        ${saved?'♥ Saved':'♡ Save'}
+      <button type="button" class="btn small-action" data-favourite-id="${escapeHTML(recipe.id)}">
+        ${saved ? '♥ Saved' : '♡ Save'}
       </button>
     </article>
   `;
 }
 
-
-
 function renderHome(){
-  const target=$('homeRecipes');
-  if(target) target.innerHTML=starterRecipes.map(makeRecipeCard).join('');
+  const target = $('homeRecipes');
+  if(target) target.innerHTML = starterRecipes.map(makeRecipeCard).join('');
 }
 
 function renderRecipes(){
-  const target=$('generatedRecipes');
-  const empty=$('discoverEmpty');
-
+  const target = $('generatedRecipes');
+  const empty = $('discoverEmpty');
   if(!target) return;
+  target.innerHTML = currentRecipes.map(makeRecipeCard).join('');
+  if(empty) empty.style.display = currentRecipes.length ? 'none' : 'block';
+}
 
-  target.innerHTML=currentRecipes.map(makeRecipeCard).join('');
-
-  if(empty) empty.style.display=currentRecipes.length?'none':'block';
+function renderDiscoverIngredients(){
+  const target = $('discoverIngredients');
+  if(!target) return;
+  if(!appData.ingredients.length){
+    target.innerHTML = '<span class="hint">No saved ingredients yet. Add items in My Kitchen.</span>';
+    return;
+  }
+  target.innerHTML = appData.ingredients.map(item => `
+    <span class="pill">${escapeHTML(item.name)}${item.quantity ? ' · ' + escapeHTML(item.quantity) : ''}</span>
+  `).join('');
 }
 
 function renderKitchen(){
-  const target=$('ingredientList');
-  const empty=$('kitchenEmpty');
-  const count=$('ingredientCount');
-
+  const target = $('ingredientList');
+  const empty = $('kitchenEmpty');
+  const count = $('ingredientCount');
   if(!target) return;
 
-  target.innerHTML=appData.ingredients.map((item,index)=>`
+  target.innerHTML = appData.ingredients.map((item, index) => `
     <div class="ingredient-row">
       <div>
         <strong>${escapeHTML(item.name)}</strong>
         <div class="recipe-meta">
-          ${escapeHTML(item.quantity||'')}
-          ${escapeHTML(item.category||'')}
+          ${escapeHTML(item.quantity || '')}
+          ${escapeHTML(item.category || '')}
         </div>
       </div>
-      <button class="btn" onclick="removeIngredient(${index})">✕</button>
+      <button type="button" class="btn" onclick="removeIngredient(${index})">✕</button>
     </div>
   `).join('');
 
-  if(empty) empty.style.display=appData.ingredients.length?'none':'block';
-  if(count) count.textContent=appData.ingredients.length;
+  if(empty) empty.style.display = appData.ingredients.length ? 'none' : 'block';
+  if(count) count.textContent = `${appData.ingredients.length} ingredient${appData.ingredients.length === 1 ? '' : 's'}`;
+  renderDiscoverIngredients();
 }
 
 function addIngredient(event){
   if(event) event.preventDefault();
-
-  const name=$('ingredientName')?.value.trim();
-  const quantity=$('ingredientQty')?.value.trim()||'';
-  const category=$('ingredientCategory')?.value||'Other';
-
+  const name = $('ingredientName')?.value.trim();
+  const quantity = $('ingredientQty')?.value.trim() || '';
+  const category = $('ingredientCategory')?.value || 'Other';
   if(!name) return;
 
-  appData.ingredients.push({name,quantity,category});
-
+  appData.ingredients.push({name, quantity, category});
   saveData();
   renderKitchen();
 
-  $('ingredientName').value='';
-  $('ingredientQty').value='';
+  $('ingredientName').value = '';
+  $('ingredientQty').value = '';
   $('ingredientName').focus();
 }
 
 function removeIngredient(index){
-  appData.ingredients.splice(index,1);
+  appData.ingredients.splice(index, 1);
   saveData();
   renderKitchen();
 }
 
 function clearKitchen(){
-  appData.ingredients=[];
+  appData.ingredients = [];
   saveData();
   renderKitchen();
 }
 
 function renderFavourites(){
-  const target=$('favouriteRecipes');
-  const empty=$('favouritesEmpty');
-
+  const target = $('favouriteRecipes');
+  const empty = $('favouritesEmpty');
   if(!target) return;
-
-  target.innerHTML=appData.favourites.map(makeRecipeCard).join('');
-
-  if(empty) empty.style.display=appData.favourites.length?'none':'block';
+  target.innerHTML = appData.favourites.map(makeRecipeCard).join('');
+  if(empty) empty.style.display = appData.favourites.length ? 'none' : 'block';
 }
 
 function toggleFavourite(id){
-  const recipe=findRecipe(id);
- alert(recipe ? 'RECIPE FOUND' : 'RECIPE NOT FOUND');
+  const recipe = findRecipe(id);
   if(!recipe) return;
 
-  const index=appData.favourites.findIndex(item=>item.id===recipe.id);
-
-  if(index>=0){
-    appData.favourites.splice(index,1);
+  const index = appData.favourites.findIndex(item => item.id === recipe.id);
+  if(index >= 0){
+    appData.favourites.splice(index, 1);
   }else{
     appData.favourites.push(recipe);
   }
@@ -784,286 +606,254 @@ function toggleFavourite(id){
   renderFavourites();
 }
 
+function renderModalFavouriteButton(recipeId){
+  const btn = $('modalFavouriteBtn');
+  if(!btn) return;
+  const saved = appData.favourites.some(item => item.id === recipeId);
+  btn.textContent = saved ? '♥ Remove from favourites' : '♡ Add to favourites';
+}
+
 function openRecipe(id){
- alert('OPEN RECIPE STARTED');
+  const recipe = findRecipe(id);
+  if(!recipe) return;
 
-const recipe=findRecipe(id);
+  activeModalRecipeId = recipe.id;
+  const total = Number(recipe.prepMinutes || 0) + Number(recipe.cookMinutes || 0);
 
-alert(recipe ? 'RECIPE FOUND' : 'RECIPE NOT FOUND');
-
-if(!recipe) return;
-
-  const total=Number(recipe.prepMinutes||0)+Number(recipe.cookMinutes||0);
-
-  $('modalTitle').textContent=recipe.title;
- alert('MODAL TITLE SET');
-
-  $('recipeDetails').innerHTML=`
-    <p>${escapeHTML(recipe.description||'')}</p>
-
+  $('modalTitle').textContent = recipe.title;
+  $('recipeDetails').innerHTML = `
+    <p>${escapeHTML(recipe.description || '')}</p>
     <div class="recipe-meta">
-      <span>Prep: ${Number(recipe.prepMinutes||0)} min</span>
-      <span>Cook: ${Number(recipe.cookMinutes||0)} min</span>
+      <span>Prep: ${Number(recipe.prepMinutes || 0)} min</span>
+      <span>Cook: ${Number(recipe.cookMinutes || 0)} min</span>
       <span>Total: ${total} min</span>
-      <span>Serves: ${Number(recipe.servings||1)}</span>
+      <span>Serves: ${Number(recipe.servings || 1)}</span>
     </div>
-
     <h3>Ingredients</h3>
     <ul class="measure-list">
-      ${(recipe.ingredients||[]).map(item=>`
+      ${(recipe.ingredients || []).map(item => `
         <li>
           <span>${escapeHTML(item.name)}</span>
           <span>${escapeHTML(item.quantity)} ${escapeHTML(item.unit)}</span>
         </li>
       `).join('')}
     </ul>
-
     <h3>Cooking steps</h3>
     <ol class="step-list">
-      ${(recipe.steps||[]).map(step=>`<li>${escapeHTML(step)}</li>`).join('')}
+      ${(recipe.steps || []).map(step => `<li>${escapeHTML(step)}</li>`).join('')}
     </ol>
-
-    <button class="btn" onclick="toggleFavourite('${escapeHTML(recipe.id)}');openRecipe('${escapeHTML(recipe.id)}')">
-      ${appData.favourites.some(item=>item.id===recipe.id)?'♥ Remove from favourites':'♡ Add to favourites'}
-    </button>
+    <button type="button" class="btn" id="modalFavouriteBtn"></button>
   `;
-alert('RECIPE DETAILS SET');
+
+  renderModalFavouriteButton(recipe.id);
+  $('modalFavouriteBtn')?.addEventListener('click', () => {
+    toggleFavourite(recipe.id);
+    renderModalFavouriteButton(recipe.id);
+  });
+
   $('recipeModal').classList.add('show');
 }
 
 function closeRecipe(){
+  activeModalRecipeId = null;
   $('recipeModal')?.classList.remove('show');
 }
 
 function showPage(page){
-  currentPage=page;
-
-  document.querySelectorAll('.page').forEach(section=>{
-    section.classList.toggle('active',section.id==='page-'+page);
+  currentPage = page;
+  document.querySelectorAll('.page').forEach(section => {
+    section.classList.toggle('active', section.id === 'page-' + page);
   });
-
-  document.querySelectorAll('[data-page]').forEach(button=>{
-    button.classList.toggle('active',button.dataset.page===page);
+  document.querySelectorAll('[data-page]').forEach(button => {
+    button.classList.toggle('active', button.dataset.page === page);
   });
-
-  const titles={
-    home:'Discover delicious ideas',
-    kitchen:'Your kitchen',
-    discover:'Recipe creator',
-    favourites:'Your favourites',
-    settings:'Settings'
+  const titles = {
+    home: 'Discover delicious ideas',
+    kitchen: 'Your kitchen',
+    discover: 'Recipe creator',
+    favourites: 'Your favourites',
+    settings: 'Settings'
   };
-
-  if($('topTitle')) $('topTitle').textContent=titles[page]||'Nibblora';
+  if($('topTitle')) $('topTitle').textContent = titles[page] || 'Nibblora';
 }
 
 function applyTheme(theme){
-  const themes=['mint','aether','ocean','sunset','lavender'];
-
-  if(!themes.includes(theme)) theme='mint';
-
-  document.documentElement.dataset.theme=theme;
-
+  const themes = ['mint', 'aether', 'ocean', 'sunset', 'lavender'];
+  if(!themes.includes(theme)) theme = 'mint';
+  document.documentElement.dataset.theme = theme;
   try{
-    localStorage.setItem(THEME_KEY,theme);
+    localStorage.setItem(THEME_KEY, theme);
   }catch(error){}
-
-  document.querySelectorAll('[data-theme]').forEach(button=>{
-    button.classList.toggle('active',button.dataset.theme===theme);
+  document.querySelectorAll('[data-theme]').forEach(button => {
+    button.classList.toggle('active', button.dataset.theme === theme);
   });
 }
 
 function loadTheme(){
-  let theme='mint';
-
+  let theme = 'mint';
   try{
-    theme=localStorage.getItem(THEME_KEY)||'mint';
+    theme = localStorage.getItem(THEME_KEY) || 'mint';
   }catch(error){}
-
   applyTheme(theme);
 }
 
 function setRecipeMode(mode){
-  currentMode=mode;
-
-  $('modeKitchen')?.classList.toggle('active',mode==='kitchen');
-  $('modeAny')?.classList.toggle('active',mode==='any');
-
-  if($('kitchenMode')) $('kitchenMode').style.display=mode==='kitchen'?'block':'none';
-  if($('anyMode')) $('anyMode').style.display=mode==='any'?'block':'none';
+  currentMode = mode;
+  $('modeKitchen')?.classList.toggle('active', mode === 'kitchen');
+  $('modeAny')?.classList.toggle('active', mode === 'any');
+  if($('kitchenMode')) $('kitchenMode').style.display = mode === 'kitchen' ? 'block' : 'none';
+  if($('anyMode')) $('anyMode').style.display = mode === 'any' ? 'block' : 'none';
+  if(mode === 'kitchen') renderDiscoverIngredients();
 }
 
 function loadPreferences(){
-  if($('foodPreference')) $('foodPreference').value=appData.preferences.food||'Everything';
-  if($('equipment')) $('equipment').value=appData.preferences.equipment||'Stovetop and microwave';
+  const pref = appData.preferences.food;
+  const normalizedFood = pref === 'Everything' ? 'No preference' : (pref || 'No preference');
+  if($('foodPreference')) $('foodPreference').value = normalizedFood;
+  if($('equipment')) $('equipment').value = appData.preferences.equipment || 'Stovetop and microwave';
 }
 
 function savePreferences(){
-  appData.preferences.food=$('foodPreference')?.value||'Everything';
-  appData.preferences.equipment=$('equipment')?.value||'Stovetop and microwave';
-
+  appData.preferences.food = $('foodPreference')?.value || 'No preference';
+  appData.preferences.equipment = $('equipment')?.value || 'Stovetop and microwave';
   saveData();
-
   if($('preferencesSaved')){
-    $('preferencesSaved').textContent='Preferences saved!';
-    setTimeout(()=>$('preferencesSaved').textContent='',2000);
+    $('preferencesSaved').textContent = 'Preferences saved!';
+    setTimeout(() => {
+      if($('preferencesSaved')) $('preferencesSaved').textContent = '';
+    }, 2000);
   }
 }
-/* =========================================
-   NIBBLORA AI ENGINE
-========================================= */
 
-let generationController=null;
-
-const DEFAULT_API_URL='http://127.0.0.1:8080/v1/chat/completions';
-
-function getApiUrl(){
-  const field=$('apiUrl');
-  return (field?.value.trim()||DEFAULT_API_URL).replace(/\/+$/,'');
+function setAIStatus(ok, text){
+  const dot = $('statusDot');
+  const label = $('statusText');
+  if(dot) dot.classList.toggle('ok', Boolean(ok));
+  if(label) label.textContent = text;
 }
 
-function setButtonBusy(button,busy,busyText,normalText){
+function getApiUrl(){
+  const field = $('apiUrl');
+  return (field?.value.trim() || DEFAULT_API_URL).replace(/\/+$/, '');
+}
+
+function setButtonBusy(button, busy, busyText, normalText){
   if(!button) return;
-  button.disabled=busy;
-  button.textContent=busy?busyText:normalText;
+  button.disabled = busy;
+  button.textContent = busy ? busyText : normalText;
 }
 
 function extractAIText(data){
-  const content=data?.choices?.[0]?.message?.content;
-
-  if(typeof content==='string') return content;
-
+  const content = data?.choices?.[0]?.message?.content;
+  if(typeof content === 'string') return content;
   if(Array.isArray(content)){
-    return content.map(part=>part.text||'').join('');
+    return content.map(part => part.text || '').join('');
   }
-
   throw new Error('The AI returned an empty response.');
 }
 
 function parseRecipeJSON(raw){
-  let cleaned=String(raw||'')
-    .replace(/<think>[\s\S]*?<\/think>/gi,'')
-    .replace(/```(?:json)?/gi,'')
-    .replace(/```/g,'')
+  let cleaned = String(raw || '')
+    .replace(/<think>[\s\S]*?<\/think>/gi, '')
+    .replace(/```(?:json)?/gi, '')
+    .replace(/```/g, '')
     .trim();
 
   try{
     return JSON.parse(cleaned);
   }catch(error){
-    const first=cleaned.indexOf('{');
-    const last=cleaned.lastIndexOf('}');
-
-    if(first<0||last<=first){
-      const arrayStart=cleaned.indexOf('[');
-      const arrayEnd=cleaned.lastIndexOf(']');
-
-      if(arrayStart>=0&&arrayEnd>arrayStart){
-        return JSON.parse(cleaned.slice(arrayStart,arrayEnd+1));
+    const first = cleaned.indexOf('{');
+    const last = cleaned.lastIndexOf('}');
+    if(first < 0 || last <= first){
+      const arrayStart = cleaned.indexOf('[');
+      const arrayEnd = cleaned.lastIndexOf(']');
+      if(arrayStart >= 0 && arrayEnd > arrayStart){
+        return JSON.parse(cleaned.slice(arrayStart, arrayEnd + 1));
       }
-
       throw new Error('The AI response was not valid recipe data.');
     }
-
-    return JSON.parse(cleaned.slice(first,last+1));
+    return JSON.parse(cleaned.slice(first, last + 1));
   }
 }
 
-function validateRecipe(recipe,index){
-  if(!recipe||typeof recipe!=='object'){
+function validateRecipe(recipe, index){
+  if(!recipe || typeof recipe !== 'object'){
     throw new Error('The AI returned an incomplete recipe.');
   }
+  const title = String(recipe.title || '').trim();
+  const ingredients = recipe.ingredients;
+  const steps = recipe.steps;
 
-  const title=String(recipe.title||'').trim();
-  const ingredients=recipe.ingredients;
-  const steps=recipe.steps;
-
-  if(!title||!Array.isArray(ingredients)||!ingredients.length){
+  if(!title || !Array.isArray(ingredients) || !ingredients.length){
     throw new Error('A recipe was missing its title or ingredients. Please try again.');
   }
-
-  if(!Array.isArray(steps)||!steps.length){
+  if(!Array.isArray(steps) || !steps.length){
     throw new Error('A recipe was missing its cooking instructions. Please try again.');
   }
 
-  const checkedIngredients=ingredients.map(item=>{
-    if(!item||!String(item.name||'').trim()){
+  const checkedIngredients = ingredients.map(item => {
+    if(!item || !String(item.name || '').trim()){
       throw new Error('An ingredient was missing its name. Please try again.');
     }
-
-    const quantity=String(item.quantity??'').trim();
-    const unit=String(item.unit??'').trim();
-
-    if(!quantity||!unit){
+    const quantity = String(item.quantity ?? '').trim();
+    const unit = String(item.unit ?? '').trim();
+    if(!quantity || !unit){
       throw new Error('The AI missed an ingredient measurement. Please generate again.');
     }
-
-    return {
-      name:String(item.name).trim(),
-      quantity,
-      unit
-    };
+    return {name: String(item.name).trim(), quantity, unit};
   });
 
-  const checkedSteps=steps.map(step=>String(step).trim()).filter(Boolean);
-
+  const checkedSteps = steps.map(step => String(step).trim()).filter(Boolean);
   if(!checkedSteps.length){
     throw new Error('The recipe instructions were incomplete.');
   }
 
-  const prep=Number(recipe.prepMinutes);
-  const cook=Number(recipe.cookMinutes);
-  const servings=Number(recipe.servings);
+  const prep = Number(recipe.prepMinutes);
+  const cook = Number(recipe.cookMinutes);
+  const servings = Number(recipe.servings);
 
-  if(
-    !Number.isFinite(prep)||prep<0||
-    !Number.isFinite(cook)||cook<0||
-    !Number.isFinite(servings)||servings<1
-  ){
+  if(!Number.isFinite(prep) || prep < 0 || !Number.isFinite(cook) || cook < 0 || !Number.isFinite(servings) || servings < 1){
     throw new Error('The recipe had invalid cooking times or serving information.');
   }
 
   return {
-    id:'ai-'+Date.now()+'-'+index,
+    id: 'ai-' + Date.now() + '-' + index,
     title,
-    description:String(recipe.description||'A recipe created by Nibblora.'),
-    prepMinutes:prep,
-    cookMinutes:cook,
+    description: String(recipe.description || 'A recipe created by Nibblora.'),
+    prepMinutes: prep,
+    cookMinutes: cook,
     servings,
-    difficulty:String(recipe.difficulty||'Medium'),
-    tags:Array.isArray(recipe.tags)?recipe.tags.map(String):['AI Recipe'],
-    ingredients:checkedIngredients,
-    steps:checkedSteps
+    difficulty: String(recipe.difficulty || 'Medium'),
+    tags: Array.isArray(recipe.tags) ? recipe.tags.map(String) : ['AI Recipe'],
+    ingredients: checkedIngredients,
+    steps: checkedSteps
   };
 }
 
 function buildRecipePrompt(){
-  const servings=Math.max(1,Math.min(12,Number($('servings')?.value)||2));
-  const difficulty=$('difficulty')?.value||'Any';
-  const notes=$('extraNotes')?.value.trim()||'None';
-  const food=appData.preferences.food||'Everything';
-  const equipment=appData.preferences.equipment||'Stovetop and microwave';
+  const servings = Math.max(1, Math.min(12, Number($('servings')?.value) || 2));
+  const difficulty = $('difficulty')?.value || 'Any';
+  const notes = $('extraNotes')?.value.trim() || 'None';
+  const food = appData.preferences.food || 'No preference';
+  const equipment = appData.preferences.equipment || 'Stovetop and microwave';
 
-  let request='';
-  let inventory='';
+  let request = '';
+  let inventory = '';
 
-  if(currentMode==='kitchen'){
+  if(currentMode === 'kitchen'){
     if(!appData.ingredients.length){
       throw new Error('Add some ingredients to your kitchen first.');
     }
-
-    inventory=appData.ingredients.map(item=>
-      `${item.name}${item.quantity?' ('+item.quantity+')':''}`
+    inventory = appData.ingredients.map(item =>
+      `${item.name}${item.quantity ? ' (' + item.quantity + ')' : ''}`
     ).join(', ');
-
-    request='Create recipes mainly using the ingredients listed in the user inventory.';
+    request = 'Create recipes mainly using the ingredients listed in the user inventory.';
   }else{
-    request=$('recipeRequest')?.value.trim()||'';
-
+    request = $('recipeRequest')?.value.trim() || '';
     if(!request){
       throw new Error('Tell Nibblora what recipe you want.');
     }
-
-    inventory='No ingredient restrictions. The user may request any recipe.';
+    inventory = 'No ingredient restrictions. The user may request any recipe.';
   }
 
   return `
@@ -1134,129 +924,105 @@ Return exactly one recipe unless two genuinely different recipes would be useful
 `;
 }
 
-async function callAI(messages,maxTokens=900,signal=null){
-  const response=await fetch(getApiUrl(),{
-    method:'POST',
-    headers:{
-      'Content-Type':'application/json'
-    },
-    body:JSON.stringify({
-      model:'local-model',
+async function callAI(messages, maxTokens = 900, signal = null){
+  const options = {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({
+      model: 'local-model',
       messages,
-      temperature:0.55,
-      top_p:0.85,
-      max_tokens:maxTokens,
-      stream:false,
-      chat_template_kwargs:{
-        enable_thinking:false
-      }
-    }),
-    signal
-  });
-
-  if(!response.ok){
-    let detail='';
-
-    try{
-      detail=await response.text();
-    }catch(error){}
-
-    throw new Error(
-      'AI server error ('+response.status+'). '+
-      (detail.slice(0,180)||'Check your local AI server.')
-    );
+      temperature: 0.55,
+      top_p: 0.85,
+      max_tokens: maxTokens,
+      stream: false,
+      chat_template_kwargs: {enable_thinking: false}
+    })
+  };
+  if(signal && typeof AbortController !== 'undefined'){
+    options.signal = signal;
   }
 
+  const response = await fetch(getApiUrl(), options);
+  if(!response.ok){
+    let detail = '';
+    try{
+      detail = await response.text();
+    }catch(error){}
+    throw new Error(
+      'AI server error (' + response.status + '). ' +
+      (detail.slice(0, 180) || 'Check your local AI server.')
+    );
+  }
   return await response.json();
 }
+
 function setStatus(message){
-  const status=$('generationStatus');
+  const status = $('generationStatus');
   if(status){
-    status.textContent=message;
-    status.style.display='block';
+    status.textContent = message;
+    status.style.display = 'block';
   }
 }
+
 async function generateRecipes(){
   if(isGenerating) return;
-
-  const button=$('generateBtn');
+  const button = $('generateBtn');
+  const originalLabel = '✧ Create my recipes';
 
   try{
-    const prompt=buildRecipePrompt();
+    const prompt = buildRecipePrompt();
+    isGenerating = true;
+    generationController = typeof AbortController !== 'undefined' ? new AbortController() : null;
 
-    isGenerating=true;
-    generationController=new AbortController();
-
-    setButtonBusy(
-      button,
-      true,
-      'Creating recipes...',
-      'Generate recipes'
-    );
-
+    setButtonBusy(button, true, 'Creating recipes...', originalLabel);
     setStatus('Nibblora is creating your recipe...');
 
-    const result=await callAI(
+    const result = await callAI(
       [{
-        role:'system',
-        content:'You are a precise recipe generator. Follow the requested JSON structure exactly. Include quantities, units, cooking times and complete instructions. Do not use thinking mode.'
+        role: 'system',
+        content: 'You are a precise recipe generator. Follow the requested JSON structure exactly. Include quantities, units, cooking times and complete instructions. Do not use thinking mode.'
       },{
-        role:'user',
-        content:prompt
+        role: 'user',
+        content: prompt
       }],
       900,
-      generationController.signal
+      generationController ? generationController.signal : null
     );
 
-    const raw=extractAIText(result);
-    const parsed=parseRecipeJSON(raw);
+    const raw = extractAIText(result);
+    const parsed = parseRecipeJSON(raw);
 
-    let recipeList=Array.isArray(parsed)
-      ?parsed
-      :Array.isArray(parsed.recipes)
-        ?parsed.recipes
-        :[parsed];
+    let recipeList = Array.isArray(parsed)
+      ? parsed
+      : Array.isArray(parsed.recipes)
+        ? parsed.recipes
+        : [parsed];
 
-    recipeList=recipeList.slice(0,2);
-
+    recipeList = recipeList.slice(0, 2);
     if(!recipeList.length){
       throw new Error('The AI did not create a recipe. Please try again.');
     }
 
-    currentRecipes=recipeList.map(validateRecipe);
-
+    currentRecipes = recipeList.map(validateRecipe);
     renderRecipes();
 
     if($('generatedRecipes')){
-      $('generatedRecipes').scrollIntoView({
-        behavior:'smooth',
-        block:'start'
-      });
+      $('generatedRecipes').scrollIntoView({behavior: 'smooth', block: 'start'});
     }
 
-    setStatus(
-      currentRecipes.length+' recipe'+
-      (currentRecipes.length===1?'':'s')+
-      ' created successfully!'
-    );
-
+    setAIStatus(true, 'AI ready');
+    setStatus(currentRecipes.length + ' recipe' + (currentRecipes.length === 1 ? '' : 's') + ' created successfully!');
   }catch(error){
-    if(error.name==='AbortError'){
+    if(error.name === 'AbortError'){
       setStatus('Generation stopped.');
     }else{
-      console.error('Recipe generation error:',error);
-      setStatus(error.message||'Something went wrong. Please try again.');
+      console.error('Recipe generation error:', error);
+      setStatus(error.message || 'Something went wrong. Please try again.');
     }
   }finally{
-    isGenerating=false;
-    generationController=null;
-
-    setButtonBusy(
-      button,
-      false,
-      'Creating recipes...',
-      'Generate recipes'
-    );
+    isGenerating = false;
+    generationController = null;
+    setButtonBusy(button, false, 'Creating recipes...', originalLabel);
   }
 }
 
@@ -1266,46 +1032,38 @@ function stopGeneration(){
   }
 }
 
-/* =========================================
-   AI CONNECTION TEST
-========================================= */
-
 async function testAI(){
-  const button=$('testAI');
-  const status=$('aiTestResult');
+  const button = $('testAI');
+  const status = $('aiTestResult');
+  const originalLabel = 'Test AI connection';
+  if(!button || !status) return;
 
-  if(!button||!status) return;
-
-  setButtonBusy(button,true,'Testing...','Test AI');
-  status.textContent='Connecting to your AI server...';
+  setButtonBusy(button, true, 'Testing...', originalLabel);
+  status.textContent = 'Connecting to your AI server...';
 
   try{
-    const result=await callAI([{
-      role:'user',
-      content:'Reply with exactly: NIBBLORA READY'
-    }],20);
+    const result = await callAI([{
+      role: 'user',
+      content: 'Reply with exactly: NIBBLORA READY'
+    }], 20);
 
-    const answer=extractAIText(result).trim();
-
+    const answer = extractAIText(result).trim();
     if(!answer){
       throw new Error('The server responded without an answer.');
     }
 
-    status.textContent='Connected successfully! AI response received.';
+    setAIStatus(true, 'AI connected');
+    status.textContent = 'Connected successfully! AI response received.';
   }catch(error){
-    console.error('AI connection test:',error);
-    status.textContent='Connection failed: '+error.message;
+    console.error('AI connection test:', error);
+    setAIStatus(false, 'AI offline');
+    status.textContent = 'Connection failed: ' + error.message;
   }finally{
-    setButtonBusy(button,false,'Testing...','Test AI');
+    setButtonBusy(button, false, 'Testing...', originalLabel);
   }
 }
 
-/* =========================================
-   EVENT LISTENERS
-========================================= */
-
 function initialiseApp(){
-
   loadData();
   loadTheme();
 
@@ -1313,76 +1071,76 @@ function initialiseApp(){
   renderKitchen();
   renderFavourites();
   renderRecipes();
-  
-  
- 
+
+  // One delegated click handler supports starter, AI-generated, and saved cards.
+  // Handle the Save button first so it never triggers the card-opening action.
+  document.addEventListener('click', event => {
+    const target = event.target instanceof Element
+      ? event.target
+      : event.target?.parentElement;
+    if(!target) return;
+
+    const favouriteButton = target.closest('[data-favourite-id]');
+    if(favouriteButton){
+      event.preventDefault();
+      event.stopPropagation();
+      toggleFavourite(favouriteButton.dataset.favouriteId);
+      return;
+    }
+
+    const recipeCard = target.closest('.recipe-card[data-recipe-id]');
+    if(recipeCard){
+      event.preventDefault();
+      openRecipe(recipeCard.dataset.recipeId);
+    }
+  });
+
   loadPreferences();
 
-  // Navigation
-  document.querySelectorAll('[data-go]').forEach(button=>{
-  button.addEventListener('click',()=>{
-    showPage(button.dataset.go);
+  document.querySelectorAll('[data-go]').forEach(button => {
+    button.addEventListener('click', () => showPage(button.dataset.go));
   });
-});
- document.querySelectorAll('[data-page]').forEach(button=>{
-    button.addEventListener('click',()=>{
-      showPage(button.dataset.page);
-    });
+  document.querySelectorAll('[data-page]').forEach(button => {
+    button.addEventListener('click', () => showPage(button.dataset.page));
   });
 
-  // Kitchen
-  $('ingredientForm')?.addEventListener('submit',addIngredient);
-  $('clearKitchen')?.addEventListener('click',clearKitchen);
+  $('ingredientForm')?.addEventListener('submit', addIngredient);
+  $('clearKitchen')?.addEventListener('click', clearKitchen);
 
-  // Recipe modes
-  $('modeKitchen')?.addEventListener('click',()=>{
-    setRecipeMode('kitchen');
-  });
+  $('modeKitchen')?.addEventListener('click', () => setRecipeMode('kitchen'));
+  $('modeAny')?.addEventListener('click', () => setRecipeMode('any'));
 
-  $('modeAny')?.addEventListener('click',()=>{
-    setRecipeMode('any');
-  });
+  $('generateBtn')?.addEventListener('click', generateRecipes);
+  $('testAI')?.addEventListener('click', testAI);
+  $('savePreferences')?.addEventListener('click', savePreferences);
 
-  // AI
-  $('generateBtn')?.addEventListener('click',generateRecipes);
-  $('testAI')?.addEventListener('click',testAI);
-  $('savePreferences')?.addEventListener('click',savePreferences);
-
-  // Recipe modal
-  $('closeRecipe')?.addEventListener('click',closeRecipe);
-
-  $('recipeModal')?.addEventListener('click',event=>{
-    if(event.target===$('recipeModal')){
+  $('closeRecipe')?.addEventListener('click', closeRecipe);
+  $('recipeModal')?.addEventListener('click', event => {
+    if(event.target === $('recipeModal')){
       closeRecipe();
     }
   });
 
-  // Themes
-  document.querySelectorAll('[data-theme]').forEach(button=>{
-    button.addEventListener('click',()=>{
-      applyTheme(button.dataset.theme);
-    });
+  document.querySelectorAll('[data-theme]').forEach(button => {
+    button.addEventListener('click', () => applyTheme(button.dataset.theme));
   });
 
-  // Keyboard
-  document.addEventListener('keydown',event=>{
-    if(event.key==='Escape'){
+  document.addEventListener('keydown', event => {
+    if(event.key === 'Escape'){
       closeRecipe();
     }
   });
 
-  // API URL
   if($('apiUrl')){
     try{
-      $('apiUrl').value=
-        localStorage.getItem('nibblora-api-url')||DEFAULT_API_URL;
+      $('apiUrl').value = localStorage.getItem('nibblora-api-url') || DEFAULT_API_URL;
     }catch(error){
-      $('apiUrl').value=DEFAULT_API_URL;
+      $('apiUrl').value = DEFAULT_API_URL;
     }
 
-    $('apiUrl').addEventListener('change',()=>{
+    $('apiUrl').addEventListener('change', () => {
       try{
-        localStorage.setItem('nibblora-api-url',getApiUrl());
+        localStorage.setItem('nibblora-api-url', getApiUrl());
       }catch(error){}
     });
   }
@@ -1393,13 +1151,11 @@ function initialiseApp(){
   console.log('Nibblora initialised successfully.');
 }
 
-if(document.readyState==='loading'){
-  document.addEventListener('DOMContentLoaded',initialiseApp,{once:true});
+if(document.readyState === 'loading'){
+  document.addEventListener('DOMContentLoaded', initialiseApp, {once: true});
 }else{
   initialiseApp();
 }
 </script>
-</main>
-</div>
 </body>
 </html>
