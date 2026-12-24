@@ -796,6 +796,7 @@ if(!recipe) return;
   const total=Number(recipe.prepMinutes||0)+Number(recipe.cookMinutes||0);
 
   $('modalTitle').textContent=recipe.title;
+ alert('MODAL TITLE SET');
 
   $('recipeDetails').innerHTML=`
     <p>${escapeHTML(recipe.description||'')}</p>
