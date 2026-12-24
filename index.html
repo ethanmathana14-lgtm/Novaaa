@@ -649,12 +649,13 @@ function findRecipe(id){
   ].find(recipe=>String(recipe.id)===String(id));
 }
 
+
 function makeRecipeCard(recipe){
   const total=Number(recipe.prepMinutes||0)+Number(recipe.cookMinutes||0);
   const saved=appData.favourites.some(item=>item.id===recipe.id);
 
   return `
-    <article class="recipe-card" onclick="openRecipe('${escapeHTML(recipe.id)}')">
+    <article class="recipe-card" data-recipe-id="${escapeHTML(recipe.id)}">
       <div class="recipe-tag">${escapeHTML(recipe.tags?.[0]||'Recipe')}</div>
       <h3>${escapeHTML(recipe.title)}</h3>
       <p>${escapeHTML(recipe.description||'A delicious recipe to try.')}</p>
@@ -663,12 +664,13 @@ function makeRecipeCard(recipe){
         <span>👥 ${Number(recipe.servings||1)} servings</span>
         <span>${escapeHTML(recipe.difficulty||'Easy')}</span>
       </div>
-      <button class="btn small-action" onclick="event.stopPropagation();toggleFavourite('${escapeHTML(recipe.id)}')">
+      <button type="button" class="btn small-action" data-favourite-id="${escapeHTML(recipe.id)}">
         ${saved?'♥ Saved':'♡ Save'}
       </button>
     </article>
   `;
 }
+
 
 function renderHome(){
   const target=$('homeRecipes');
@@ -1293,6 +1295,27 @@ function initialiseApp(){
   renderKitchen();
   renderFavourites();
   renderRecipes();
+  
+  // Recipe card click handling
+  document.addEventListener('click',event=>{
+
+    const favouriteButton=event.target.closest('[data-favourite-id]');
+
+    if(favouriteButton){
+      event.preventDefault();
+      event.stopPropagation();
+      toggleFavourite(favouriteButton.dataset.favouriteId);
+      return;
+    }
+
+    const recipeCard=event.target.closest('[data-recipe-id]');
+
+    if(recipeCard){
+      openRecipe(recipeCard.dataset.recipeId);
+    }
+
+  });
+ 
   loadPreferences();
 
   // Navigation
